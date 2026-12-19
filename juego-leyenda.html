@@ -626,21 +626,7 @@
             syncPollId = setInterval(poll, 1200);
         }
 
-        function getEligiblePlayerIds(slotId) {
-            const slot = TACTICAL_SLOTS.find(s => s.id === slotId);
-            const poolKey = slot ? slot.poolKey : slotId;
-            return players
-                .filter(p => {
-                    if (p.lineup[slotId]) return false;
-                    const alreadyHasSamePool = Object.entries(p.lineup || {}).some(([k, val]) => {
-                        if (!val) return false;
-                        const kSlot = TACTICAL_SLOTS.find(s => s.id === k);
-                        return (kSlot ? kSlot.poolKey : k) === poolKey;
-                    });
-                    return !alreadyHasSamePool;
-                })
-                .map(p => p.id);
-        }
+        const getEligiblePlayerIds = (slotId) => players.filter(p => !p.lineup[slotId]).map(p => p.id);
         const getLotNumberForSlot = (slotId) => Math.min(players.length, players.filter(p => Boolean(p.lineup[slotId])).length + 1);
 
         function advanceSlotIfAllFilled(slotId) {
@@ -973,3 +959,4 @@
     </script>
 </body>
 </html>
+```[cite: 13]
