@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lobby Online — Subasta Táctica 4-3-3</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -214,6 +213,7 @@
     </main>
 
     <script>
+        const FIREBASE_DATABASE_URL = 'https://subasta-433-online-default-rtdb.firebaseio.com';
         const LOBBY_STORAGE_KEY = 'subasta_433_lobby_config_v1';
         const ROOM_REGISTRY_PREFIX = 'subasta_433_room_';
         const MODE_ROUTES = {
@@ -226,14 +226,6 @@
             'Lionel Scaloni', 'Diego Simeone', 'Marcelo Bielsa', 'Zinedine Zidane',
             'Alex Ferguson', 'Luis Enrique', 'Hans-Dieter Flick', 'Mikel Arteta'
         ];
-        const PEER_CONFIG = {
-            config: {
-                iceServers: [
-                    { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' }
-                ]
-            }
-        };
 
         let state = {
             role: null,
@@ -243,13 +235,54 @@
             budget: 1000,
             botDifficulty: 'equilibrado',
             maxSlots: 4,
+            started: false,
             participants: []
         };
 
         let bc = null;
-        let peer = null;
-        let hostConnections = [];
-        let guestConnToHost = null;
+        let roomStream = null;
+        let pollTimer = null;
+        const processedRequests = new Set();
+
+        function isFirebaseConfigured() {
+            return Boolean(FIREBASE_DATABASE_URL && !FIREBASE_DATABASE_URL.includes('TU-PROYECTO'));
+        }
+
+        function roomUrl(roomId, subPath = '') {
+            const base = FIREBASE_DATABASE_URL.replace(/\/+$/, '');
+            const cleanRoom = encodeURIComponent(String(roomId || '').trim().toUpperCase());
+            const cleanSub = subPath ? `/${subPath.replace(/^\/+/, '')}` : '';
+            return `${base}/rooms/${cleanRoom}${cleanSub}.json`;
+        }
+
+        async function fbGet(roomId, subPath = '') {
+            if (!isFirebaseConfigured()) return null;
+            const res = await fetch(roomUrl(roomId, subPath), { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        }
+
+        async function fbPut(roomId, data, subPath = '') {
+            if (!isFirebaseConfigured()) return null;
+            const res = await fetch(roomUrl(roomId, subPath), {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        }
+
+        async function fbPatch(roomId, data, subPath = '') {
+            if (!isFirebaseConfigured()) return null;
+            const res = await fetch(roomUrl(roomId, subPath), {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        }
 
         function getGameUrlForMode(roomId, mode) {
             const file = MODE_ROUTES[mode] || MODE_ROUTES.Actual;
@@ -279,13 +312,6 @@
             return `SALA-${code}`;
         }
 
-        function getPeerIdForRoom(roomId) {
-            const clean = String(roomId || '')
-                .toLowerCase()
-                .replace(/[^a-z0-9]/g, '');
-            return `subasta433-v1-${clean}`;
-        }
-
         function persistLobbyConfig() {
             const payload = {
                 roomId: state.roomId,
@@ -293,6 +319,7 @@
                 budget: state.budget,
                 botDifficulty: state.botDifficulty,
                 maxSlots: state.maxSlots,
+                started: state.started,
                 participants: state.participants
             };
             try {
@@ -303,44 +330,115 @@
             } catch {}
         }
 
-        function buildSyncMessage() {
+        function buildRoomPayload() {
             return {
-                type: 'STATE_SYNC',
-                payload: {
-                    roomId: state.roomId,
-                    mode: state.mode,
-                    budget: state.budget,
-                    botDifficulty: state.botDifficulty,
-                    maxSlots: state.maxSlots,
-                    participants: state.participants
-                }
+                roomId: state.roomId,
+                mode: state.mode,
+                budget: state.budget,
+                botDifficulty: state.botDifficulty,
+                maxSlots: state.maxSlots,
+                started: state.started,
+                updatedAt: Date.now(),
+                participants: state.participants
             };
         }
 
-        function broadcastRoomState() {
-            persistLobbyConfig();
-            const msg = buildSyncMessage();
-
-            if (bc) bc.postMessage(msg);
-            hostConnections.forEach(conn => {
-                if (conn && conn.open) conn.send(msg);
-            });
+        function stopRealtimeSync() {
+            if (roomStream) {
+                roomStream.close();
+                roomStream = null;
+            }
+            if (pollTimer) {
+                clearInterval(pollTimer);
+                pollTimer = null;
+            }
         }
 
-        function broadcastStartGame() {
+        async function syncRoomSnapshot(roomId) {
+            const data = await fbGet(roomId);
+            if (!data || typeof data !== 'object') return null;
+
+            if (state.role === 'host' && data.requests && typeof data.requests === 'object') {
+                let changed = false;
+                for (const [reqId, req] of Object.entries(data.requests)) {
+                    if (processedRequests.has(reqId) || !req || !req.player || !req.player.name) continue;
+                    processedRequests.add(reqId);
+
+                    const exists = state.participants.some(p => p.id === req.player.id);
+                    if (!exists && state.participants.length < state.maxSlots) {
+                        state.participants.push({
+                            id: req.player.id,
+                            name: String(req.player.name).trim().slice(0, 24),
+                            isBot: false,
+                            role: 'Real'
+                        });
+                        changed = true;
+                    }
+                }
+                if (changed) {
+                    renderLobby();
+                    await broadcastRoomState();
+                }
+            }
+
+            if (state.role === 'guest') {
+                applySyncedState(data);
+                if (data.started) {
+                    persistLobbyConfig();
+                    window.location.href = getGameUrlForMode(data.roomId || state.roomId, data.mode || state.mode);
+                }
+            }
+            return data;
+        }
+
+        function startRealtimeSync(roomId) {
+            stopRealtimeSync();
+            if (!isFirebaseConfigured()) return;
+
+            syncRoomSnapshot(roomId).catch(() => {});
+
+            try {
+                const url = `${roomUrl(roomId)}?sse=true`;
+                roomStream = new EventSource(url);
+                roomStream.addEventListener('put', () => {
+                    syncRoomSnapshot(roomId).catch(() => {});
+                });
+                roomStream.addEventListener('patch', () => {
+                    syncRoomSnapshot(roomId).catch(() => {});
+                });
+            } catch {}
+
+            pollTimer = setInterval(() => {
+                syncRoomSnapshot(roomId).catch(() => {});
+            }, 2500);
+        }
+
+        async function broadcastRoomState() {
+            persistLobbyConfig();
+            const payload = buildRoomPayload();
+            if (bc) bc.postMessage({ type: 'STATE_SYNC', payload });
+
+            if (isFirebaseConfigured() && state.roomId) {
+                try {
+                    await fbPatch(state.roomId, payload);
+                } catch {
+                    setConnectionStatus(`Local • ${state.roomId}`, 'bg-amber-400');
+                }
+            }
+        }
+
+        async function broadcastStartGame() {
             const mode = document.getElementById('select-mode').value || state.mode || 'Actual';
             state.mode = mode;
+            state.started = true;
             persistLobbyConfig();
 
-            const msg = {
-                type: 'START_GAME',
-                roomId: state.roomId,
-                mode
-            };
-            if (bc) bc.postMessage(msg);
-            hostConnections.forEach(conn => {
-                if (conn && conn.open) conn.send(msg);
-            });
+            if (bc) bc.postMessage({ type: 'START_GAME', roomId: state.roomId, mode });
+            if (isFirebaseConfigured() && state.roomId) {
+                try {
+                    await fbPatch(state.roomId, { mode, started: true, updatedAt: Date.now() });
+                } catch {}
+            }
             window.location.href = getGameUrlForMode(state.roomId, mode);
         }
 
@@ -354,10 +452,7 @@
             bc.onmessage = (event) => {
                 const data = event.data;
                 if (!data || typeof data !== 'object') return;
-
-                if (state.role === 'host' && data.type === 'JOIN_REQUEST') {
-                    handleIncomingJoinRequest(data.player, null);
-                } else if (state.role === 'guest' && data.type === 'STATE_SYNC') {
+                if (state.role === 'guest' && data.type === 'STATE_SYNC') {
                     applySyncedState(data.payload);
                 } else if (data.type === 'START_GAME') {
                     persistLobbyConfig();
@@ -372,58 +467,26 @@
             state.budget = Number(payload.budget) || state.budget;
             state.botDifficulty = payload.botDifficulty || state.botDifficulty;
             state.maxSlots = Number(payload.maxSlots) || state.maxSlots;
+            state.started = Boolean(payload.started);
             state.participants = Array.isArray(payload.participants) ? payload.participants : [];
             document.getElementById('select-mode').value = state.mode;
             persistLobbyConfig();
             renderLobby();
         }
 
-        function handleIncomingJoinRequest(playerInfo, peerConn) {
-            if (state.role !== 'host' || !playerInfo || !playerInfo.name) return;
-
-            const alreadyExists = state.participants.some(p => p.id === playerInfo.id);
-            if (alreadyExists) {
-                broadcastRoomState();
-                return;
-            }
-
-            if (state.participants.length >= state.maxSlots) {
-                const errMsg = { type: 'JOIN_ERROR', message: 'La sala ya está llena.' };
-                if (peerConn && peerConn.open) peerConn.send(errMsg);
-                return;
-            }
-
-            state.participants.push({
-                id: playerInfo.id,
-                name: String(playerInfo.name).trim().slice(0, 24),
-                isBot: false,
-                role: 'Real'
-            });
-
-            renderLobby();
-            broadcastRoomState();
-        }
-
-        function destroyPeer() {
-            if (peer) {
-                peer.destroy();
-                peer = null;
-            }
-            hostConnections = [];
-            guestConnToHost = null;
-        }
-
-        function createRoomAsHost() {
+        async function createRoomAsHost() {
             const hostName = (document.getElementById('host-name-input').value || '').trim() || 'Host DT';
             const roomId = generateRoomId();
 
-            destroyPeer();
+            stopRealtimeSync();
+            processedRequests.clear();
             state.role = 'host';
             state.roomId = roomId;
             state.mode = document.getElementById('select-mode').value;
             state.budget = Number(document.getElementById('select-budget').value) || 1000;
             state.botDifficulty = document.getElementById('select-bot-diff').value;
             state.maxSlots = Number(document.getElementById('select-max-slots').value) || 4;
+            state.started = false;
             state.myPeerId = `host-${Date.now()}`;
             state.participants = [{
                 id: state.myPeerId,
@@ -439,52 +502,25 @@
             document.getElementById('host-room-code-display').textContent = roomId;
             document.getElementById('copy-feedback').textContent = '';
 
-            setConnectionStatus(`Host activo • ${roomId} (${state.mode})`, 'bg-emerald-400');
             renderLobby();
 
-            if (typeof Peer !== 'undefined') {
-                const hostPeerId = getPeerIdForRoom(roomId);
-                peer = new Peer(hostPeerId, PEER_CONFIG);
+            if (!isFirebaseConfigured()) {
+                setConnectionStatus(`Local • ${roomId} (configura Firebase)`, 'bg-amber-400');
+                return;
+            }
 
-                peer.on('open', () => {
-                    setConnectionStatus(`Online • ${roomId} • ${state.mode}`, 'bg-emerald-400');
-                });
-
-                peer.on('connection', (conn) => {
-                    hostConnections.push(conn);
-
-                    const sendSync = () => {
-                        if (conn && conn.open) conn.send(buildSyncMessage());
-                    };
-
-                    conn.on('open', sendSync);
-                    conn.on('data', (data) => {
-                        if (data && data.type === 'JOIN_REQUEST') {
-                            handleIncomingJoinRequest(data.player, conn);
-                            sendSync();
-                        }
-                    });
-                    conn.on('close', () => {
-                        hostConnections = hostConnections.filter(c => c !== conn);
-                    });
-                });
-
-                peer.on('disconnected', () => {
-                    if (peer && !peer.destroyed) {
-                        peer.reconnect();
-                    }
-                });
-
-                peer.on('error', (err) => {
-                    if (err && err.type === 'unavailable-id') {
-                        showJoinFeedback('Ese ID ya está en uso en PeerJS. Creá una sala nueva.', true);
-                    }
-                    setConnectionStatus(`Sala Local • ${roomId}`, 'bg-amber-400');
-                });
+            setConnectionStatus(`Conectando Firebase • ${roomId}`, 'bg-amber-400');
+            try {
+                await fbPut(roomId, buildRoomPayload());
+                setConnectionStatus(`Online • ${roomId} • ${state.mode}`, 'bg-emerald-400');
+                startRealtimeSync(roomId);
+            } catch (err) {
+                setConnectionStatus(`Error Firebase • ${roomId}`, 'bg-rose-400');
+                showJoinFeedback(`No se pudo publicar la sala en Firebase (${err.message}).`, true);
             }
         }
 
-        function joinRoomAsGuest() {
+        async function joinRoomAsGuest() {
             const rawId = (document.getElementById('join-room-id-input').value || '').trim().toUpperCase();
             const guestName = (document.getElementById('join-name-input').value || '').trim() || 'Invitado DT';
 
@@ -493,95 +529,54 @@
                 return;
             }
 
-            destroyPeer();
+            stopRealtimeSync();
             state.role = 'guest';
             state.roomId = rawId;
             state.myPeerId = `guest-${Math.random().toString(36).slice(2, 9)}`;
-
-            const joinPayload = {
-                type: 'JOIN_REQUEST',
-                player: { id: state.myPeerId, name: guestName }
-            };
 
             setupBroadcastChannel(rawId);
             setConnectionStatus(`Conectando a ${rawId}...`, 'bg-amber-400');
             showJoinFeedback(`Buscando la sala ${rawId}...`);
 
-            let localFound = false;
+            if (!isFirebaseConfigured()) {
+                showJoinFeedback('Configura FIREBASE_DATABASE_URL en index.html para unirte desde otros dispositivos.', true);
+                setConnectionStatus('Sin Firebase', 'bg-rose-400');
+                return;
+            }
+
             try {
-                const saved = localStorage.getItem(ROOM_REGISTRY_PREFIX + rawId);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (parsed && parsed.roomId === rawId) {
-                        localFound = true;
-                        applySyncedState(parsed);
-                        if (bc) bc.postMessage(joinPayload);
-                        setConnectionStatus(`Unido a ${rawId}`, 'bg-sky-400');
-                        showJoinFeedback(`¡Te uniste automáticamente a ${rawId}! Esperando que el Host inicie.`);
-                    }
+                const roomData = await fbGet(rawId);
+                if (!roomData || !roomData.roomId) {
+                    showJoinFeedback(`No se encontró la sala ${rawId}. Verifica el ID con el Host.`, true);
+                    setConnectionStatus('Sala no encontrada', 'bg-rose-400');
+                    return;
                 }
-            } catch {}
 
-            if (typeof Peer !== 'undefined') {
-                peer = new Peer(PEER_CONFIG);
-                let connectedOk = false;
+                applySyncedState(roomData);
 
-                const timeoutId = setTimeout(() => {
-                    if (!connectedOk && !localFound) {
-                        showJoinFeedback(
-                            `No se pudo enlazar con ${rawId} (tiempo agotado). Pedile al Host que confirme que la sala siga abierta.`,
-                            true
-                        );
-                        setConnectionStatus('Timeout P2P', 'bg-rose-400');
-                    }
-                }, 9000);
+                const alreadyIn = state.participants.some(p => p.id === state.myPeerId);
+                if (!alreadyIn && state.participants.length >= state.maxSlots) {
+                    showJoinFeedback('La sala ya está llena.', true);
+                    setConnectionStatus('Sala llena', 'bg-rose-400');
+                    return;
+                }
 
-                peer.on('open', () => {
-                    const targetHostPeerId = getPeerIdForRoom(rawId);
-                    const conn = peer.connect(targetHostPeerId, { reliable: true });
-                    guestConnToHost = conn;
+                const reqId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                await fbPut(rawId, {
+                    player: { id: state.myPeerId, name: guestName },
+                    createdAt: Date.now()
+                }, `requests/${reqId}`);
 
-                    conn.on('open', () => {
-                        connectedOk = true;
-                        clearTimeout(timeoutId);
-                        conn.send(joinPayload);
-                        setConnectionStatus(`Online • Unido a ${rawId}`, 'bg-emerald-400');
-                        showJoinFeedback(`¡Conectado a la sala ${rawId}! Ya ocupas un cupo.`);
-                    });
-
-                    conn.on('data', (data) => {
-                        if (!data || typeof data !== 'object') return;
-                        if (data.type === 'STATE_SYNC') {
-                            applySyncedState(data.payload);
-                        } else if (data.type === 'JOIN_ERROR') {
-                            showJoinFeedback(data.message || 'No pudiste unirte a la sala.', true);
-                        } else if (data.type === 'START_GAME') {
-                            persistLobbyConfig();
-                            window.location.href = getGameUrlForMode(data.roomId || state.roomId, data.mode || state.mode);
-                        }
-                    });
-
-                    conn.on('error', () => {
-                        clearTimeout(timeoutId);
-                        if (!localFound) {
-                            showJoinFeedback(`No se encontró la sala ${rawId}. Verifica el ID con el Host.`, true);
-                            setConnectionStatus('Sin conexión a la sala', 'bg-rose-400');
-                        }
-                    });
-                });
-
-                peer.on('error', (err) => {
-                    clearTimeout(timeoutId);
-                    if (!localFound) {
-                        const detail = err && err.type ? ` (${err.type})` : '';
-                        showJoinFeedback(`No se pudo conectar a ${rawId}${detail}.`, true);
-                        setConnectionStatus('Error de conexión', 'bg-rose-400');
-                    }
-                });
+                setConnectionStatus(`Online • Unido a ${rawId}`, 'bg-emerald-400');
+                showJoinFeedback(`¡Conectado a la sala ${rawId}! Esperando que el Host inicie.`);
+                startRealtimeSync(rawId);
+            } catch (err) {
+                setConnectionStatus('Error de conexión', 'bg-rose-400');
+                showJoinFeedback(`No se pudo conectar a ${rawId} (${err.message}).`, true);
             }
         }
 
-        function addBotCoach() {
+        async function addBotCoach() {
             if (state.role !== 'host' || state.participants.length >= state.maxSlots) return;
 
             const usedNames = new Set(state.participants.map(p => p.name));
@@ -596,14 +591,14 @@
             });
 
             renderLobby();
-            broadcastRoomState();
+            await broadcastRoomState();
         }
 
-        function removeParticipant(id) {
+        async function removeParticipant(id) {
             if (state.role !== 'host') return;
             state.participants = state.participants.filter(p => p.id !== id || p.role === 'Host');
             renderLobby();
-            broadcastRoomState();
+            await broadcastRoomState();
         }
 
         function renderLobby() {
