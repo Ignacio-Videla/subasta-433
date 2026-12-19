@@ -362,6 +362,53 @@
         const seededRandom = (seed) => { let t = seed % 2147483647; if (t <= 0) t += 2147483646; return () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646; }; };
         const shuffleSeeded = (list, rng) => { const c = list.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
 
+        function getAllSignedPlayerKeys() {
+            const signed = new Set();
+            players.forEach(p => {
+                Object.values(p.lineup || {}).forEach(item => {
+                    if (!item) return;
+                    if (item.id) signed.add(`id:${String(item.id).toLowerCase()}`);
+                    if (item.name) signed.add(`name:${String(item.name).trim().toLowerCase()}`);
+                });
+            });
+            return signed;
+        }
+
+        function isPlayerAlreadySigned(candidate) {
+            if (!candidate) return false;
+            const signed = getAllSignedPlayerKeys();
+            const byId = candidate.id ? `id:${String(candidate.id).toLowerCase()}` : '';
+            const byName = candidate.name ? `name:${String(candidate.name).trim().toLowerCase()}` : '';
+            return (byId && signed.has(byId)) || (byName && signed.has(byName));
+        }
+
+        function pickNextCandidateForSlot(slot) {
+            const queue = slotQueues[slot.id] || [];
+            const fallbackPool = (PLAYER_POOLS[slot.poolKey] || []).map(item => ({
+                ...item,
+                slotCode: slot.code,
+                basePrice: VARIED_BASE_PRICES[0]
+            }));
+            const combined = [...queue, ...fallbackPool];
+            const startCursor = slotCursors[slot.id] || 0;
+
+            for (let offset = 0; offset < combined.length; offset++) {
+                const idx = (startCursor + offset) % combined.length;
+                const candidate = combined[idx];
+                if (!isPlayerAlreadySigned(candidate)) {
+                    return {
+                        candidate: { ...candidate, slotCode: slot.code },
+                        candidateNumber: startCursor + offset + 1
+                    };
+                }
+            }
+            const fallback = queue[startCursor % Math.max(1, queue.length)] || fallbackPool[0];
+            return {
+                candidate: { ...fallback, slotCode: slot.code },
+                candidateNumber: startCursor + 1
+            };
+        }
+
         function cleanupSync() {
             stopBotLoop();
             clearAutoRedirect();
@@ -461,11 +508,16 @@
 
         function buildMatchQueues(seed = matchSeed) {
             const rng = seededRandom(seed);
+            const used = new Set();
             slotQueues = {}; slotCursors = {};
+            const pools = {};
+            Object.keys(PLAYER_POOLS).forEach(k => pools[k] = shuffleSeeded(PLAYER_POOLS[k], rng));
             TACTICAL_SLOTS.forEach(slot => {
-                const pool = shuffleSeeded(PLAYER_POOLS[slot.poolKey], rng);
+                const avail = pools[slot.poolKey].filter(p => !used.has(p.id));
+                const slice = avail.length ? avail : pools[slot.poolKey];
                 let prev = null;
-                slotQueues[slot.id] = pool.map(item => {
+                slotQueues[slot.id] = slice.map(item => {
+                    used.add(item.id);
                     const choices = VARIED_BASE_PRICES.filter(p => p !== prev);
                     const basePrice = choices[Math.floor(rng() * choices.length)];
                     prev = basePrice;
@@ -574,7 +626,21 @@
             syncPollId = setInterval(poll, 1200);
         }
 
-        const getEligiblePlayerIds = (slotId) => players.filter(p => !p.lineup[slotId]).map(p => p.id);
+        function getEligiblePlayerIds(slotId) {
+            const slot = TACTICAL_SLOTS.find(s => s.id === slotId);
+            const poolKey = slot ? slot.poolKey : slotId;
+            return players
+                .filter(p => {
+                    if (p.lineup[slotId]) return false;
+                    const alreadyHasSamePool = Object.entries(p.lineup || {}).some(([k, val]) => {
+                        if (!val) return false;
+                        const kSlot = TACTICAL_SLOTS.find(s => s.id === k);
+                        return (kSlot ? kSlot.poolKey : k) === poolKey;
+                    });
+                    return !alreadyHasSamePool;
+                })
+                .map(p => p.id);
+        }
         const getLotNumberForSlot = (slotId) => Math.min(players.length, players.filter(p => Boolean(p.lineup[slotId])).length + 1);
 
         function advanceSlotIfAllFilled(slotId) {
@@ -616,10 +682,9 @@
             if (currentSlotIndex >= TACTICAL_SLOTS.length) { openSummaryModal(); return; }
             if (!activeLot && matchMeta.isHost) {
                 const slot = TACTICAL_SLOTS[currentSlotIndex];
-                const cursor = slotCursors[slot.id] || 0;
-                const cand = slotQueues[slot.id][cursor % slotQueues[slot.id].length];
+                const { candidate: cand, candidateNumber } = pickNextCandidateForSlot(slot);
                 activeLot = {
-                    slot, candidate: cand, candidateNumber: cursor + 1,
+                    slot, candidate: cand, candidateNumber,
                     basePrice: cand.basePrice, currentAmount: cand.basePrice,
                     hasBid: false, highestBidderId: null,
                     eligiblePlayerIds: getEligiblePlayerIds(slot.id),
@@ -735,6 +800,7 @@
             if (!matchMeta.isHost || !activeLot || activeLot.closed) return;
             stopBotLoop();
             if (!activeLot.hasBid || activeLot.highestBidderId === null) { await revealSkippedPlayer('Sin ofertas'); return; }
+            if (isPlayerAlreadySigned(activeLot.candidate)) { await revealSkippedPlayer('Leyenda ya fichada • Saltada'); return; }
             activeLot.closed = true;
             const winner = players[activeLot.highestBidderId];
             winner.budget -= activeLot.currentAmount;
@@ -756,10 +822,9 @@
                 return;
             }
             const slot = TACTICAL_SLOTS[currentSlotIndex];
-            const cursor = slotCursors[slot.id] || 0;
-            const cand = slotQueues[slot.id][cursor % slotQueues[slot.id].length];
+            const { candidate: cand, candidateNumber } = pickNextCandidateForSlot(slot);
             activeLot = {
-                slot, candidate: cand, candidateNumber: cursor + 1,
+                slot, candidate: cand, candidateNumber,
                 basePrice: cand.basePrice, currentAmount: cand.basePrice,
                 hasBid: false, highestBidderId: null,
                 eligiblePlayerIds: getEligiblePlayerIds(slot.id),
