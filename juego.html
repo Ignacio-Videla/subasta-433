@@ -686,21 +686,7 @@
             return `<div class="revealed-card w-full h-full rounded-xl p-3 flex flex-col justify-between text-left gap-2"><div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[11px] font-black">${p.slotCode || ''}</span><span class="px-2 py-0.5 rounded-md bg-slate-950/85 border border-emerald-400/50 text-emerald-300 text-[11px] font-black">${tag}</span></div>${visual}<div><p class="text-base sm:text-lg font-black text-white truncate">${p.name}</p><p class="text-xs font-semibold text-emerald-200 truncate">${p.club} • ${p.country}</p></div></div>`;
         }
 
-        function getEligiblePlayerIds(slotId) {
-            const slot = TACTICAL_SLOTS.find(s => s.id === slotId);
-            const poolKey = slot ? slot.poolKey : slotId;
-            return players
-                .filter(p => {
-                    if (p.lineup[slotId]) return false;
-                    const alreadyHasSamePool = Object.entries(p.lineup || {}).some(([k, val]) => {
-                        if (!val) return false;
-                        const kSlot = TACTICAL_SLOTS.find(s => s.id === k);
-                        return (kSlot ? kSlot.poolKey : k) === poolKey;
-                    });
-                    return !alreadyHasSamePool;
-                })
-                .map(p => p.id);
-        }
+        const getEligiblePlayerIds = (slotId) => players.filter(p => !p.lineup[slotId]).map(p => p.id);
 
         function getLotNumberForSlot(slotId) { return Math.min(players.length, players.filter(p => Boolean(p.lineup[slotId])).length + 1); }
 
@@ -1078,3 +1064,4 @@
     </script>
 </body>
 </html>
+```[cite: 14]
