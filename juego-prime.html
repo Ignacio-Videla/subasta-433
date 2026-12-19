@@ -385,7 +385,7 @@
         };
 
         let customPlayerUrls = {}, initialBudget = 1500, matchSeed = 1;
-        let matchMeta = { roomId: 'PRIME', mode: 'Prime', botDifficulty: 'equilibrado', isOnline: false, isHost: true, myPlayerId: 0 };
+        let matchMeta = { roomId: 'PRIME', mode: 'Prime', botDifficulty: 'equilibrado', isOnline: false, isHost: true, myPlayerId: 0, clientId: '' };
         let players = [
             { id: 0, name: 'Jugador 1', isBot: false, role: 'Host', budget: 1500, lineup: {} },
             { id: 1, name: 'Jugador 2', isBot: false, role: 'Real', budget: 1500, lineup: {} }
@@ -402,6 +402,47 @@
         const seededRandom = (seed) => { let t = seed % 2147483647; if (t <= 0) t += 2147483646; return () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646; }; };
         const shuffleSeeded = (list, rng) => { const c = list.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
 
+        function cleanupSync() {
+            stopBotLoop();
+            clearAutoRedirect();
+            if (syncPollId) { clearInterval(syncPollId); syncPollId = null; }
+            if (syncStream) { try { syncStream.close(); } catch {} syncStream = null; }
+        }
+
+        function getOrCreateClientId() {
+            try {
+                const key = 'subasta_433_client_id';
+                let id = sessionStorage.getItem(key) || localStorage.getItem(key);
+                if (!id) {
+                    id = `cli-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+                    sessionStorage.setItem(key, id);
+                    localStorage.setItem(key, id);
+                }
+                return id;
+            } catch {
+                return `cli-${Date.now()}`;
+            }
+        }
+
+        function resolveMyPlayerId(participants) {
+            if (!Array.isArray(participants) || !participants.length) return 0;
+            const byClient = participants.findIndex(p => p && matchMeta.clientId && (p.clientId === matchMeta.clientId || p.id === matchMeta.clientId));
+            if (byClient >= 0) return byClient;
+            try {
+                const savedName = (localStorage.getItem(`subasta_433_player_name_${matchMeta.roomId}`) || '').trim().toLowerCase();
+                if (savedName) {
+                    const byName = participants.findIndex(p => (p.name || '').trim().toLowerCase() === savedName);
+                    if (byName >= 0) return byName;
+                }
+            } catch {}
+            if (matchMeta.isHost) {
+                const hostIdx = participants.findIndex(p => p.role === 'Host');
+                return hostIdx >= 0 ? hostIdx : 0;
+            }
+            const guestIdx = participants.findIndex(p => !p.isBot && p.role !== 'Host');
+            return guestIdx >= 0 ? guestIdx : 0;
+        }
+
         const roomMatchUrl = () => `${FIREBASE_DB_URL}/rooms/${encodeURIComponent(matchMeta.roomId)}/match.json`;
         const roomRootUrl = () => `${FIREBASE_DB_URL}/rooms/${encodeURIComponent(matchMeta.roomId)}.json`;
 
@@ -410,6 +451,7 @@
             matchMeta.roomId = (params.get('room') || 'PRIME').trim().toUpperCase();
             matchMeta.mode = 'Prime';
             matchMeta.isOnline = matchMeta.roomId !== 'PRIME' && matchMeta.roomId !== 'LOCAL';
+            matchMeta.clientId = getOrCreateClientId();
             const roleParam = (params.get('role') || '').toLowerCase();
             const savedRole = localStorage.getItem(`subasta_433_role_${matchMeta.roomId}`) || sessionStorage.getItem('subasta_433_role') || '';
             if (roleParam === 'guest' || savedRole === 'guest') matchMeta.isHost = false;
@@ -426,6 +468,7 @@
                             isBot: Boolean(p.isBot), role: p.role || (p.isBot ? 'DT Bot' : 'Real'),
                             budget: initialBudget, lineup: {}
                         }));
+                        matchMeta.myPlayerId = resolveMyPlayerId(lobby.participants);
                     }
                 }
             } catch {}
@@ -514,6 +557,7 @@
                 matchSeed = Number(remote.seed);
                 buildMatchQueues(matchSeed);
             }
+            if (remote.initialBudget) initialBudget = Number(remote.initialBudget) || initialBudget;
             if (Array.isArray(remote.players) && remote.players.length) {
                 players = remote.players.map((p, i) => ({ ...p, id: i, lineup: p.lineup || {} }));
             }
@@ -594,8 +638,7 @@
                             budget: initialBudget,
                             lineup: {}
                         }));
-                        const myIdx = players.findIndex(p => !p.isBot && p.role !== 'Host');
-                        if (!matchMeta.isHost && myIdx >= 0) matchMeta.myPlayerId = myIdx;
+                        matchMeta.myPlayerId = resolveMyPlayerId(room.participants);
                     }
                     if (room.match) {
                         applyRemoteMatchState(room.match);
@@ -920,6 +963,7 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             loadLobbyConfig(); loadSavedUrls(); buildMatchQueues(matchSeed); renderAll();
+            window.addEventListener('beforeunload', cleanupSync);
 
             ['btn-open-auction-top', 'btn-open-auction-pitch', 'btn-open-auction-sidebar'].forEach(id => document.getElementById(id).onclick = openAuctionModal);
             document.getElementById('btn-close-auction-modal').onclick = () => { stopBotLoop(); document.getElementById('auction-modal').classList.add('hidden'); };
@@ -950,6 +994,10 @@
                 renderAll(); hydrateAuctionUI();
             });
             document.getElementById('btn-quick-edit-candidate-url').onclick = () => {
+                if (activeLot?.slot?.poolKey) {
+                    document.getElementById('select-url-pool-filter').value = activeLot.slot.poolKey;
+                }
+                document.getElementById('input-budget-select').value = String(initialBudget);
                 renderUrlEditorList();
                 document.getElementById('setup-modal').classList.remove('hidden');
                 document.getElementById('setup-modal').classList.add('flex');
@@ -968,6 +1016,7 @@
                 renderAll();
             };
             document.getElementById('btn-open-setup').onclick = () => {
+                document.getElementById('input-budget-select').value = String(initialBudget);
                 renderUrlEditorList();
                 document.getElementById('setup-modal').classList.remove('hidden');
                 document.getElementById('setup-modal').classList.add('flex');
@@ -978,8 +1027,12 @@
             document.getElementById('btn-clear-all-urls').onclick = () => { customPlayerUrls = {}; saveUrlsToStorage(); renderUrlEditorList(); };
             document.getElementById('btn-save-urls-only').onclick = async () => {
                 initialBudget = Number(document.getElementById('input-budget-select').value) || 1500;
+                const noBidsYet = players.every(p => Object.keys(p.lineup || {}).length === 0) && (!activeLot || !activeLot.hasBid);
+                if (matchMeta.isHost && noBidsYet) {
+                    players.forEach(p => { p.budget = initialBudget; });
+                }
                 document.getElementById('setup-modal').classList.add('hidden');
-                if (matchMeta.isHost) await commitMatchState();
+                if (matchMeta.isHost) await commitMatchState(noBidsYet ? `⚙️ Presupuesto inicial actualizado a <strong>$${initialBudget}M</strong>.` : null);
                 renderAll();
             };
 

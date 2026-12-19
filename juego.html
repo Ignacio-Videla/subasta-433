@@ -382,7 +382,7 @@
         };
 
         let customPlayerUrls = {}, initialBudget = 1000, matchSeed = 1;
-        let matchMeta = { roomId: 'LOCAL', mode: 'Actual', botDifficulty: 'equilibrado', isOnline: false, isHost: true, myPlayerId: 0 };
+        let matchMeta = { roomId: 'LOCAL', mode: 'Actual', botDifficulty: 'equilibrado', isOnline: false, isHost: true, myPlayerId: 0, clientId: '' };
         let players = [
             { id: 0, name: 'Jugador 1', isBot: false, role: 'Host', budget: 1000, lineup: {} },
             { id: 1, name: 'Jugador 2', isBot: false, role: 'Real', budget: 1000, lineup: {} }
@@ -397,6 +397,47 @@
         const clearAutoRedirect = () => { if (autoRedirectTimerId) { clearTimeout(autoRedirectTimerId); autoRedirectTimerId = null; } };
         const stopBotLoop = () => { if (botTimerId) { clearTimeout(botTimerId); botTimerId = null; } };
         const getPlayerImageUrl = (id, fb = '') => (customPlayerUrls[id] || fb || '').trim();
+
+        function cleanupSync() {
+            stopBotLoop();
+            clearAutoRedirect();
+            if (syncPollId) { clearInterval(syncPollId); syncPollId = null; }
+            if (syncStream) { try { syncStream.close(); } catch {} syncStream = null; }
+        }
+
+        function getOrCreateClientId() {
+            try {
+                const key = 'subasta_433_client_id';
+                let id = sessionStorage.getItem(key) || localStorage.getItem(key);
+                if (!id) {
+                    id = `cli-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+                    sessionStorage.setItem(key, id);
+                    localStorage.setItem(key, id);
+                }
+                return id;
+            } catch {
+                return `cli-${Date.now()}`;
+            }
+        }
+
+        function resolveMyPlayerId(participants) {
+            if (!Array.isArray(participants) || !participants.length) return 0;
+            const byClient = participants.findIndex(p => p && matchMeta.clientId && (p.clientId === matchMeta.clientId || p.id === matchMeta.clientId));
+            if (byClient >= 0) return byClient;
+            try {
+                const savedName = (localStorage.getItem(`subasta_433_player_name_${matchMeta.roomId}`) || '').trim().toLowerCase();
+                if (savedName) {
+                    const byName = participants.findIndex(p => (p.name || '').trim().toLowerCase() === savedName);
+                    if (byName >= 0) return byName;
+                }
+            } catch {}
+            if (matchMeta.isHost) {
+                const hostIdx = participants.findIndex(p => p.role === 'Host');
+                return hostIdx >= 0 ? hostIdx : 0;
+            }
+            const guestIdx = participants.findIndex(p => !p.isBot && p.role !== 'Host');
+            return guestIdx >= 0 ? guestIdx : 0;
+        }
 
         function roomMatchUrl() {
             return `${FIREBASE_DB_URL}/rooms/${encodeURIComponent(matchMeta.roomId)}/match.json`;
@@ -444,6 +485,9 @@
             if (remote.seed && remote.seed !== matchSeed) {
                 matchSeed = Number(remote.seed);
                 buildMatchQueues(matchSeed);
+            }
+            if (remote.initialBudget) {
+                initialBudget = Number(remote.initialBudget) || initialBudget;
             }
             if (Array.isArray(remote.players) && remote.players.length) {
                 players = remote.players.map((p, i) => ({ ...p, id: i, lineup: p.lineup || {} }));
@@ -526,8 +570,7 @@
                             budget: initialBudget,
                             lineup: {}
                         }));
-                        const myIdx = players.findIndex(p => !p.isBot && p.role !== 'Host');
-                        if (!matchMeta.isHost && myIdx >= 0) matchMeta.myPlayerId = myIdx;
+                        matchMeta.myPlayerId = resolveMyPlayerId(room.participants);
                     }
                     if (room.match) {
                         applyRemoteMatchState(room.match);
@@ -565,11 +608,9 @@
             TACTICAL_SLOTS.forEach(slot => {
                 const avail = pools[slot.poolKey].filter(p => !used.has(p.id));
                 const slice = avail.length ? avail : pools[slot.poolKey];
-                let prev = null;
                 slotQueues[slot.id] = slice.map(item => {
                     used.add(item.id);
                     const basePrice = VARIED_BASE_PRICES[Math.floor(rng() * VARIED_BASE_PRICES.length)];
-                    prev = basePrice;
                     return { ...item, slotCode: slot.code, basePrice, imageUrl: getPlayerImageUrl(item.id, item.imageUrl) };
                 });
                 slotCursors[slot.id] = 0;
@@ -751,8 +792,6 @@
                         if (matchMeta.isHost && activeLot.eligiblePlayerIds.every(id => activeLot.passedPlayerIds.has(id))) {
                             if (activeLot.hasBid && activeLot.highestBidderId !== null) await closeAuctionWithBasta('Todos pasaron');
                             else await revealSkippedPlayer('Todos pasaron sin ofertas');
-                        } else {
-                            await commitMatchState();
                         }
                         renderAll(); hydrateAuctionUI();
                     };
@@ -844,6 +883,18 @@
             const m = document.getElementById('summary-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
 
+        async function resetMatch() {
+            if (!matchMeta.isHost) return;
+            cleanupSync();
+            players.forEach(p => { p.budget = initialBudget; p.lineup = {}; });
+            currentSlotIndex = 0; activeLot = null; lastReveal = null; logEntries = [];
+            matchSeed = Date.now() % 1000000; buildMatchQueues(matchSeed);
+            await commitMatchState('🔄 Nueva partida iniciada.');
+            document.getElementById('summary-modal').classList.add('hidden');
+            renderAll();
+            if (matchMeta.isOnline) await initFirebaseSync();
+        }
+
         function renderAll() {
             const viewed = players[viewingPlayerId] || players[0];
             document.getElementById('pitch-owner-title').textContent = `Cancha de ${viewed.name} (4-3-3)`;
@@ -884,6 +935,7 @@
             matchMeta.roomId = (params.get('room') || 'LOCAL').trim().toUpperCase();
             matchMeta.mode = params.get('mode') || 'Actual';
             matchMeta.isOnline = matchMeta.roomId !== 'LOCAL';
+            matchMeta.clientId = getOrCreateClientId();
             matchMeta.isHost = sessionStorage.getItem('subasta_433_role') === 'guest' ? false : true;
             try {
                 const lobby = JSON.parse(localStorage.getItem(LOBBY_STORAGE_KEY) || '{}');
@@ -895,6 +947,8 @@
             } catch {}
             try { customPlayerUrls = JSON.parse(localStorage.getItem(STORAGE_URLS_KEY) || '{}') || {}; } catch {}
 
+            window.addEventListener('beforeunload', cleanupSync);
+
             document.getElementById('header-room-badge').textContent = matchMeta.roomId;
             document.getElementById('header-mode-badge').textContent = matchMeta.mode;
             buildMatchQueues(matchSeed);
@@ -905,6 +959,13 @@
             document.getElementById('btn-skip-player').onclick = () => revealSkippedPlayer('Salteado por Host');
             document.getElementById('btn-basta-close').onclick = () => closeAuctionWithBasta('Basta / Adjudicar');
             document.getElementById('btn-next-silhouette').onclick = handleNextSilhouetteClick;
+            document.getElementById('btn-quick-edit-candidate-url').onclick = () => {
+                if (activeLot?.slot?.poolKey) {
+                    document.getElementById('select-url-pool-filter').value = activeLot.slot.poolKey;
+                }
+                const m = document.getElementById('setup-modal');
+                m.classList.remove('hidden'); m.classList.add('flex');
+            };
             document.getElementById('btn-toggle-auto-bots').onclick = async () => { if (!matchMeta.isHost) return; autoBotsEnabled = !autoBotsEnabled; await commitMatchState(); hydrateAuctionUI(); if (autoBotsEnabled) scheduleNextBotTurn(500); };
             document.getElementById('btn-apply-custom-base').onclick = async () => {
                 if (!matchMeta.isHost || !activeLot || activeLot.hasBid) return;
@@ -923,18 +984,25 @@
                 hydrateAuctionUI();
             });
             document.getElementById('btn-start-tournament').onclick = goToTournament;
+            document.getElementById('btn-summary-new-match').onclick = resetMatch;
             document.getElementById('btn-close-summary').onclick = () => { clearAutoRedirect(); document.getElementById('summary-modal').classList.add('hidden'); };
-            document.getElementById('btn-reset-match').onclick = async () => {
-                if (!matchMeta.isHost) return;
-                players.forEach(p => { p.budget = initialBudget; p.lineup = {}; });
-                currentSlotIndex = 0; activeLot = null; lastReveal = null; logEntries = [];
-                matchSeed = Date.now() % 1000000; buildMatchQueues(matchSeed);
-                await commitMatchState('🔄 Nueva partida iniciada.');
+            document.getElementById('btn-reset-match').onclick = resetMatch;
+            document.getElementById('btn-open-setup').onclick = () => {
+                document.getElementById('input-budget-select').value = String(initialBudget);
+                const m = document.getElementById('setup-modal');
+                m.classList.remove('hidden'); m.classList.add('flex');
+            };
+            document.getElementById('btn-close-setup').onclick = document.getElementById('btn-cancel-setup').onclick = () => document.getElementById('setup-modal').classList.add('hidden');
+            document.getElementById('btn-save-urls-only').onclick = async () => {
+                initialBudget = Number(document.getElementById('input-budget-select').value) || 1000;
+                const noBidsYet = players.every(p => Object.keys(p.lineup || {}).length === 0) && (!activeLot || !activeLot.hasBid);
+                if (matchMeta.isHost && noBidsYet) {
+                    players.forEach(p => { p.budget = initialBudget; });
+                    await commitMatchState(`⚙️ Presupuesto inicial actualizado a <strong>$${initialBudget}M</strong>.`);
+                }
+                document.getElementById('setup-modal').classList.add('hidden');
                 renderAll();
             };
-            document.getElementById('btn-open-setup').onclick = () => { document.getElementById('setup-modal').classList.remove('hidden'); document.getElementById('setup-modal').classList.add('flex'); };
-            document.getElementById('btn-close-setup').onclick = document.getElementById('btn-cancel-setup').onclick = () => document.getElementById('setup-modal').classList.add('hidden');
-            document.getElementById('btn-save-urls-only').onclick = () => { initialBudget = Number(document.getElementById('input-budget-select').value) || 1000; document.getElementById('setup-modal').classList.add('hidden'); renderAll(); };
 
             await initFirebaseSync();
         });
