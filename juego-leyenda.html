@@ -32,6 +32,11 @@
             object-fit: contain; object-position: bottom center; transform: scale(1.06);
             user-select: none; -webkit-user-drag: none;
         }
+        .jugador-revelado {
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.9));
+            object-fit: contain; object-position: bottom center;
+            user-select: none; -webkit-user-drag: none;
+        }
         .mystery-cutout {
             position: relative; width: 100%; height: 100%; border-radius: 1rem;
             background: radial-gradient(circle at 50% 28%, rgba(251, 191, 36, 0.22), rgba(15, 23, 42, 0.97) 72%);
@@ -651,7 +656,10 @@
                 panel.classList.add('hidden');
                 document.getElementById('auc-action-controls').classList.toggle('hidden', !matchMeta.isHost);
             } else if (lastReveal) {
-                card.innerHTML = `<div class="revealed-card w-full h-full rounded-xl p-3 flex flex-col justify-between"><span class="text-xs font-black text-amber-300">${lastReveal.tag}</span><div class="text-center"><p class="text-xl font-black text-white">${candidate.name}</p><p class="text-xs text-amber-200">${candidate.club} • ${candidate.country}</p></div><span class="text-xs text-slate-300">Base $${basePrice}M</span></div>`;
+                const revealedImg = isValidHttpUrl(customUrl)
+                    ? `<div class="relative w-full h-36 rounded-xl bg-slate-950/90 border border-amber-400/40 overflow-hidden flex items-end justify-center pt-2"><img src="${escapeAttr(customUrl)}" alt="${escapeAttr(candidate.name)}" class="jugador-revelado w-full h-full"></div>`
+                    : `<div class="flex-1 flex items-center justify-center"><span class="w-16 h-16 rounded-2xl bg-amber-400 text-slate-950 font-black text-xl flex items-center justify-center">★</span></div>`;
+                card.innerHTML = `<div class="revealed-card w-full h-full rounded-xl p-3 flex flex-col justify-between gap-2"><div class="flex items-center justify-between text-[11px] font-black"><span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950">${slot.code}</span><span class="px-2 py-0.5 rounded bg-slate-950/85 border border-amber-400/50 text-amber-300">${lastReveal.tag}</span></div>${revealedImg}<div class="text-center"><p class="text-lg font-black text-white truncate">${candidate.name}</p><p class="text-xs text-amber-200 truncate">${candidate.club} • ${candidate.country}</p></div></div>`;
                 panel.classList.remove('hidden');
                 panel.className = 'p-4 sm:p-5 rounded-2xl border bg-amber-500/15 border-amber-400/60 space-y-3';
                 document.getElementById('auc-reveal-kicker').textContent = lastReveal.kicker;
@@ -757,7 +765,7 @@
                 eligiblePlayerIds: getEligiblePlayerIds(slot.id),
                 passedPlayerIds: new Set(), closed: false
             };
-            await commitMatchState(`👑 Siguiente leyenda: <strong>${cand.name}</strong> (${slot.code}) • Base $${cand.basePrice}M.`);
+            await commitMatchState(`👑 Siguiente silueta (<strong>${slot.code}</strong>) • Base <strong>$${cand.basePrice}M</strong>.`);
             renderAll(); hydrateAuctionUI();
             scheduleNextBotTurn(850);
         }
