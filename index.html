@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lobby Online — Subasta Táctica 4-3-3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-lg">
+                    4-3-3
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-black tracking-tight text-white">Subasta Táctica 4-3-3</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400">Lobby Multijugador Online • Actual, Prime y Leyendas</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <div id="connection-status-pill" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 flex items-center gap-2">
+                    <span id="connection-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="connection-text">Sin sala activa</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+        <!-- Dos Columnas Principales: Crear Sala / Unirse por ID -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+            <!-- Panel 1: Crear Sala (Host) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-black uppercase">
+                            Anfitrión (Host)
+                        </span>
+                        <h2 class="text-lg font-black text-white mt-1.5">Crear una Sala Online</h2>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label for="host-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+                            Tu nombre de DT (Host)
+                        </label>
+                        <input type="text" id="host-name-input" maxlength="24" placeholder="Ej: Nacho"
+                            class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label for="select-mode" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Modo</label>
+                            <select id="select-mode"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                                <option value="Actual">Actual</option>
+                                <option value="Prime">Prime</option>
+                                <option value="Leyendas">Leyendas</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="select-budget" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Presupuesto</label>
+                            <select id="select-budget"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                                <option value="800">$800M</option>
+                                <option value="1000" selected>$1,000M</option>
+                                <option value="1500">$1,500M</option>
+                                <option value="2000">$2,000M</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="select-bot-diff" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Dificultad Bots</label>
+                            <select id="select-bot-diff"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                                <option value="conservador">Conservador</option>
+                                <option value="equilibrado" selected>Equilibrado</option>
+                                <option value="agresivo">Agresivo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="select-max-slots" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Cupos totales</label>
+                            <select id="select-max-slots"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                                <option value="2">2 cupos</option>
+                                <option value="4" selected>4 cupos</option>
+                                <option value="8">8 cupos</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button type="button" id="btn-create-room"
+                                class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 text-sm font-black shadow-lg transition cursor-pointer">
+                                Crear Sala Online
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Caja de ID generado para compartir -->
+                <div id="share-room-box" class="hidden rounded-2xl bg-slate-950 border border-emerald-500/40 p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-emerald-400">
+                            ID de tu Sala (Comparte esto con tus amigos)
+                        </span>
+                        <span id="host-room-code-display" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-sm font-black">
+                            SALA-XXXX
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="btn-copy-room-id"
+                            class="flex-1 min-w-[120px] py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-white transition cursor-pointer">
+                            Copiar ID
+                        </button>
+                        <button type="button" id="btn-copy-room-link"
+                            class="flex-1 min-w-[120px] py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition cursor-pointer">
+                            Copiar Link Directo
+                        </button>
+                    </div>
+                    <p id="copy-feedback" class="text-[11px] text-slate-400"></p>
+                </div>
+            </div>
+
+            <!-- Panel 2: Unirse a una Sala por ID -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+                <div>
+                    <span class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black uppercase">
+                        Invitado (Usuario Real)
+                    </span>
+                    <h2 class="text-lg font-black text-white mt-1.5">Unirse a una Sala por ID</h2>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Pega el ID que te compartió el Host (o abre su link) para ocupar un cupo real automáticamente.
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label for="join-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+                            Tu nombre de DT
+                        </label>
+                        <input type="text" id="join-name-input" maxlength="24" placeholder="Ej: Juanma"
+                            class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none">
+                    </div>
+
+                    <div>
+                        <label for="join-room-id-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+                            ID de la Sala del Host
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="text" id="join-room-id-input" maxlength="20" placeholder="Ej: SALA-4F8K"
+                                class="flex-1 min-w-0 bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-mono font-black uppercase text-white outline-none">
+                            <button type="button" id="btn-join-room"
+                                class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-slate-950 text-sm font-black shadow-lg transition cursor-pointer shrink-0">
+                                Unirme
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="join-status-box" class="hidden rounded-xl p-3 text-xs font-bold border"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel Inferior: Cupos de la Sala en Vivo -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-base sm:text-lg font-black text-white">Cupos de la Sala</h3>
+                        <span id="slots-counter-badge" class="px-2.5 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-emerald-300">
+                            0 / 4 ocupados
+                        </span>
+                    </div>
+                    <p id="room-summary-text" class="text-xs text-slate-400 mt-0.5">
+                        Crea una sala o únete con un ID para ver los participantes en tiempo real.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-add-bot" disabled
+                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+                        + Agregar Bot DT
+                    </button>
+                    <button type="button" id="btn-start-match" disabled
+                        class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
+                        Iniciar Partida →
+                    </button>
+                </div>
+            </div>
+
+            <div id="lobby-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </section>
+    </main>
+
+    <script>
+        const LOBBY_STORAGE_KEY = 'subasta_433_lobby_config_v1';
+        const ROOM_REGISTRY_PREFIX = 'subasta_433_room_';
+        const MODE_ROUTES = {
+            'Actual': 'juego.html',
+            'Prime': 'juego-prime.html',
+            'Leyendas': 'juego-leyenda.html'
+        };
+        const BOT_COACH_NAMES = [
+            'Pep Guardiola', 'Jürgen Klopp', 'José Mourinho', 'Carlo Ancelotti',
+            'Lionel Scaloni', 'Diego Simeone', 'Marcelo Bielsa', 'Zinedine Zidane',
+            'Alex Ferguson', 'Luis Enrique', 'Hans-Dieter Flick', 'Mikel Arteta'
+        ];
+
+        let state = {
+            role: null,
+            myPeerId: null,
+            roomId: '',
+            mode: 'Actual',
+            budget: 1000,
+            botDifficulty: 'equilibrado',
+            maxSlots: 4,
+            participants: []
+        };
+
+        let bc = null;
+        let peer = null;
+        let hostConnections = [];
+        let guestConnToHost = null;
+
+        function getGameUrlForMode(roomId, mode) {
+            const file = MODE_ROUTES[mode] || MODE_ROUTES.Actual;
+            return `${file}?room=${encodeURIComponent(roomId)}&mode=${encodeURIComponent(mode || 'Actual')}`;
+        }
+
+        function setConnectionStatus(label, colorClass = 'bg-slate-400') {
+            document.getElementById('connection-text').textContent = label;
+            document.getElementById('connection-dot').className = `w-2 h-2 rounded-full ${colorClass}`;
+        }
+
+        function showJoinFeedback(message, isError = false) {
+            const box = document.getElementById('join-status-box');
+            box.classList.remove('hidden');
+            box.className = isError
+                ? 'rounded-xl p-3 text-xs font-bold border bg-rose-950/70 border-rose-500/50 text-rose-200'
+                : 'rounded-xl p-3 text-xs font-bold border bg-emerald-950/60 border-emerald-500/50 text-emerald-200';
+            box.textContent = message;
+        }
+
+        function generateRoomId() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 4; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return `SALA-${code}`;
+        }
+
+        function getPeerIdForRoom(roomId) {
+            return `subasta433-${roomId.toLowerCase().replace(/[^a-z0-9-]/g, '')}`;
+        }
+
+        function persistLobbyConfig() {
+            const payload = {
+                roomId: state.roomId,
+                mode: state.mode,
+                budget: state.budget,
+                botDifficulty: state.botDifficulty,
+                maxSlots: state.maxSlots,
+                participants: state.participants
+            };
+            try {
+                localStorage.setItem(LOBBY_STORAGE_KEY, JSON.stringify(payload));
+                if (state.roomId) {
+                    localStorage.setItem(ROOM_REGISTRY_PREFIX + state.roomId, JSON.stringify(payload));
+                }
+            } catch {}
+        }
+
+        function broadcastRoomState() {
+            persistLobbyConfig();
+            const msg = {
+                type: 'STATE_SYNC',
+                payload: {
+                    roomId: state.roomId,
+                    mode: state.mode,
+                    budget: state.budget,
+                    botDifficulty: state.botDifficulty,
+                    maxSlots: state.maxSlots,
+                    participants: state.participants
+                }
+            };
+
+            if (bc) bc.postMessage(msg);
+            hostConnections.forEach(conn => {
+                if (conn && conn.open) conn.send(msg);
+            });
+        }
+
+        function broadcastStartGame() {
+            const mode = document.getElementById('select-mode').value || state.mode || 'Actual';
+            state.mode = mode;
+            persistLobbyConfig();
+
+            const msg = {
+                type: 'START_GAME',
+                roomId: state.roomId,
+                mode
+            };
+            if (bc) bc.postMessage(msg);
+            hostConnections.forEach(conn => {
+                if (conn && conn.open) conn.send(msg);
+            });
+            window.location.href = getGameUrlForMode(state.roomId, mode);
+        }
+
+        function setupBroadcastChannel(roomId) {
+            if (bc) {
+                bc.close();
+                bc = null;
+            }
+            if (!('BroadcastChannel' in window)) return;
+            bc = new BroadcastChannel(`subasta_433_chan_${roomId}`);
+            bc.onmessage = (event) => {
+                const data = event.data;
+                if (!data || typeof data !== 'object') return;
+
+                if (state.role === 'host' && data.type === 'JOIN_REQUEST') {
+                    handleIncomingJoinRequest(data.player, null);
+                } else if (state.role === 'guest' && data.type === 'STATE_SYNC') {
+                    applySyncedState(data.payload);
+                } else if (data.type === 'START_GAME') {
+                    persistLobbyConfig();
+                    window.location.href = getGameUrlForMode(data.roomId || state.roomId, data.mode || state.mode);
+                }
+            };
+        }
+
+        function applySyncedState(payload) {
+            if (!payload || payload.roomId !== state.roomId) return;
+            state.mode = payload.mode || state.mode;
+            state.budget = Number(payload.budget) || state.budget;
+            state.botDifficulty = payload.botDifficulty || state.botDifficulty;
+            state.maxSlots = Number(payload.maxSlots) || state.maxSlots;
+            state.participants = Array.isArray(payload.participants) ? payload.participants : [];
+            document.getElementById('select-mode').value = state.mode;
+            persistLobbyConfig();
+            renderLobby();
+        }
+
+        function handleIncomingJoinRequest(playerInfo, peerConn) {
+            if (state.role !== 'host' || !playerInfo || !playerInfo.name) return;
+
+            const alreadyExists = state.participants.some(p => p.id === playerInfo.id);
+            if (alreadyExists) {
+                broadcastRoomState();
+                return;
+            }
+
+            if (state.participants.length >= state.maxSlots) {
+                const errMsg = { type: 'JOIN_ERROR', message: 'La sala ya está llena.' };
+                if (peerConn && peerConn.open) peerConn.send(errMsg);
+                return;
+            }
+
+            state.participants.push({
+                id: playerInfo.id,
+                name: String(playerInfo.name).trim().slice(0, 24),
+                isBot: false,
+                role: 'Real'
+            });
+
+            renderLobby();
+            broadcastRoomState();
+        }
+
+        function destroyPeer() {
+            if (peer) {
+                peer.destroy();
+                peer = null;
+            }
+            hostConnections = [];
+            guestConnToHost = null;
+        }
+
+        function createRoomAsHost() {
+            const hostName = (document.getElementById('host-name-input').value || '').trim() || 'Host DT';
+            const roomId = generateRoomId();
+
+            destroyPeer();
+            state.role = 'host';
+            state.roomId = roomId;
+            state.mode = document.getElementById('select-mode').value;
+            state.budget = Number(document.getElementById('select-budget').value) || 1000;
+            state.botDifficulty = document.getElementById('select-bot-diff').value;
+            state.maxSlots = Number(document.getElementById('select-max-slots').value) || 4;
+            state.myPeerId = `host-${Date.now()}`;
+            state.participants = [{
+                id: state.myPeerId,
+                name: hostName,
+                isBot: false,
+                role: 'Host'
+            }];
+
+            setupBroadcastChannel(roomId);
+            persistLobbyConfig();
+
+            document.getElementById('share-room-box').classList.remove('hidden');
+            document.getElementById('host-room-code-display').textContent = roomId;
+            document.getElementById('copy-feedback').textContent = '';
+
+            setConnectionStatus(`Host activo • ${roomId} (${state.mode})`, 'bg-emerald-400');
+            renderLobby();
+
+            if (typeof Peer !== 'undefined') {
+                const hostPeerId = getPeerIdForRoom(roomId);
+                peer = new Peer(hostPeerId);
+
+                peer.on('open', () => {
+                    setConnectionStatus(`Online • ${roomId} • ${state.mode}`, 'bg-emerald-400');
+                });
+
+                peer.on('connection', (conn) => {
+                    hostConnections.push(conn);
+                    conn.on('open', () => {
+                        conn.send({
+                            type: 'STATE_SYNC',
+                            payload: {
+                                roomId: state.roomId,
+                                mode: state.mode,
+                                budget: state.budget,
+                                botDifficulty: state.botDifficulty,
+                                maxSlots: state.maxSlots,
+                                participants: state.participants
+                            }
+                        });
+                    });
+                    conn.on('data', (data) => {
+                        if (data && data.type === 'JOIN_REQUEST') {
+                            handleIncomingJoinRequest(data.player, conn);
+                        }
+                    });
+                    conn.on('close', () => {
+                        hostConnections = hostConnections.filter(c => c !== conn);
+                    });
+                });
+
+                peer.on('error', () => {
+                    setConnectionStatus(`Sala Local • ${roomId}`, 'bg-amber-400');
+                });
+            }
+        }
+
+        function joinRoomAsGuest() {
+            const rawId = (document.getElementById('join-room-id-input').value || '').trim().toUpperCase();
+            const guestName = (document.getElementById('join-name-input').value || '').trim() || 'Invitado DT';
+
+            if (!rawId) {
+                showJoinFeedback('Ingresa un ID de sala válido (ej: SALA-4F8K).', true);
+                return;
+            }
+
+            destroyPeer();
+            state.role = 'guest';
+            state.roomId = rawId;
+            state.myPeerId = `guest-${Math.random().toString(36).slice(2, 9)}`;
+
+            const joinPayload = {
+                type: 'JOIN_REQUEST',
+                player: { id: state.myPeerId, name: guestName }
+            };
+
+            setupBroadcastChannel(rawId);
+            setConnectionStatus(`Conectando a ${rawId}...`, 'bg-amber-400');
+            showJoinFeedback(`Buscando la sala ${rawId}...`);
+
+            let localFound = false;
+            try {
+                const saved = localStorage.getItem(ROOM_REGISTRY_PREFIX + rawId);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.roomId === rawId) {
+                        localFound = true;
+                        applySyncedState(parsed);
+                        if (bc) bc.postMessage(joinPayload);
+                        setConnectionStatus(`Unido a ${rawId}`, 'bg-sky-400');
+                        showJoinFeedback(`¡Te uniste automáticamente a ${rawId}! Esperando que el Host inicie.`);
+                    }
+                }
+            } catch {}
+
+            if (typeof Peer !== 'undefined') {
+                peer = new Peer();
+                peer.on('open', () => {
+                    const targetHostPeerId = getPeerIdForRoom(rawId);
+                    const conn = peer.connect(targetHostPeerId, { reliable: true });
+                    guestConnToHost = conn;
+
+                    conn.on('open', () => {
+                        conn.send(joinPayload);
+                        setConnectionStatus(`Online • Unido a ${rawId}`, 'bg-emerald-400');
+                        showJoinFeedback(`¡Conectado a la sala ${rawId}! Ya ocupas un cupo.`);
+                    });
+
+                    conn.on('data', (data) => {
+                        if (!data || typeof data !== 'object') return;
+                        if (data.type === 'STATE_SYNC') {
+                            applySyncedState(data.payload);
+                        } else if (data.type === 'JOIN_ERROR') {
+                            showJoinFeedback(data.message || 'No pudiste unirte a la sala.', true);
+                        } else if (data.type === 'START_GAME') {
+                            persistLobbyConfig();
+                            window.location.href = getGameUrlForMode(data.roomId || state.roomId, data.mode || state.mode);
+                        }
+                    });
+
+                    conn.on('error', () => {
+                        if (!localFound) {
+                            showJoinFeedback(`No se encontró la sala ${rawId}. Verifica el ID con el Host.`, true);
+                            setConnectionStatus('Sin conexión a la sala', 'bg-rose-400');
+                        }
+                    });
+                });
+
+                peer.on('error', () => {
+                    if (!localFound) {
+                        showJoinFeedback(`No se pudo conectar a ${rawId}. Verifica el ID.`, true);
+                        setConnectionStatus('Error de conexión', 'bg-rose-400');
+                    }
+                });
+            }
+        }
+
+        function addBotCoach() {
+            if (state.role !== 'host' || state.participants.length >= state.maxSlots) return;
+
+            const usedNames = new Set(state.participants.map(p => p.name));
+            const available = BOT_COACH_NAMES.filter(n => !usedNames.has(n));
+            const pickedName = available[0] || `DT Bot ${state.participants.length + 1}`;
+
+            state.participants.push({
+                id: `bot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                name: pickedName,
+                isBot: true,
+                role: 'DT Bot'
+            });
+
+            renderLobby();
+            broadcastRoomState();
+        }
+
+        function removeParticipant(id) {
+            if (state.role !== 'host') return;
+            state.participants = state.participants.filter(p => p.id !== id || p.role === 'Host');
+            renderLobby();
+            broadcastRoomState();
+        }
+
+        function renderLobby() {
+            const grid = document.getElementById('lobby-slots-grid');
+            const counter = document.getElementById('slots-counter-badge');
+            const summary = document.getElementById('room-summary-text');
+            const btnAddBot = document.getElementById('btn-add-bot');
+            const btnStart = document.getElementById('btn-start-match');
+
+            counter.textContent = `${state.participants.length} / ${state.maxSlots} ocupados`;
+
+            if (!state.roomId) {
+                summary.textContent = 'Crea una sala o únete con un ID para ver los participantes en tiempo real.';
+                btnAddBot.disabled = true;
+                btnStart.disabled = true;
+            } else {
+                const file = MODE_ROUTES[state.mode] || MODE_ROUTES.Actual;
+                summary.textContent = `Sala ${state.roomId} • Modo ${state.mode} (${file}) • Presupuesto $${state.budget}M • Bots: ${state.botDifficulty}`;
+                const isHost = state.role === 'host';
+                btnAddBot.disabled = !isHost || state.participants.length >= state.maxSlots;
+                btnStart.disabled = !isHost || state.participants.length < 2;
+            }
+
+            grid.innerHTML = '';
+            for (let i = 0; i < state.maxSlots; i++) {
+                const p = state.participants[i];
+                const slotCard = document.createElement('div');
+
+                if (p) {
+                    const badgeClass = p.role === 'Host'
+                        ? 'bg-amber-400 text-slate-950'
+                        : p.isBot
+                            ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40'
+                            : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+
+                    slotCard.className = 'rounded-2xl bg-slate-950 border border-slate-700 p-3.5 flex items-center justify-between gap-2';
+                    slotCard.innerHTML = `
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-black ${badgeClass}">${p.role}</span>
+                                <span class="text-sm font-black text-white truncate">${p.name}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">Cupo #${i + 1} ocupado</p>
+                        </div>
+                    `;
+
+                    if (state.role === 'host' && p.role !== 'Host') {
+                        const removeBtn = document.createElement('button');
+                        removeBtn.type = 'button';
+                        removeBtn.className = 'px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900 text-slate-300 hover:text-rose-200 text-xs font-bold cursor-pointer';
+                        removeBtn.textContent = '✕';
+                        removeBtn.addEventListener('click', () => removeParticipant(p.id));
+                        slotCard.appendChild(removeBtn);
+                    }
+                } else {
+                    slotCard.className = 'rounded-2xl bg-slate-950/50 border border-dashed border-slate-700 p-3.5 flex items-center justify-between gap-2';
+                    slotCard.innerHTML = `
+                        <div>
+                            <span class="text-xs font-bold text-slate-500">Cupo #${i + 1} libre</span>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Esperando jugador o bot...</p>
+                        </div>
+                    `;
+                }
+
+                grid.appendChild(slotCard);
+            }
+        }
+
+        function bindEvents() {
+            document.getElementById('select-mode').addEventListener('change', (e) => {
+                state.mode = e.target.value;
+                if (state.role === 'host' && state.roomId) {
+                    broadcastRoomState();
+                } else {
+                    renderLobby();
+                }
+            });
+
+            document.getElementById('btn-create-room').addEventListener('click', createRoomAsHost);
+            document.getElementById('btn-join-room').addEventListener('click', joinRoomAsGuest);
+            document.getElementById('btn-add-bot').addEventListener('click', addBotCoach);
+            document.getElementById('btn-start-match').addEventListener('click', broadcastStartGame);
+
+            document.getElementById('btn-copy-room-id').addEventListener('click', async () => {
+                if (!state.roomId) return;
+                try {
+                    await navigator.clipboard.writeText(state.roomId);
+                    document.getElementById('copy-feedback').textContent = `ID copiado: ${state.roomId}`;
+                } catch {
+                    document.getElementById('copy-feedback').textContent = `Copia manualmente: ${state.roomId}`;
+                }
+            });
+
+            document.getElementById('btn-copy-room-link').addEventListener('click', async () => {
+                if (!state.roomId) return;
+                const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(state.roomId)}&mode=${encodeURIComponent(state.mode)}`;
+                try {
+                    await navigator.clipboard.writeText(url);
+                    document.getElementById('copy-feedback').textContent = '¡Link directo copiado! Compártelo con tus amigos.';
+                } catch {
+                    document.getElementById('copy-feedback').textContent = url;
+                }
+            });
+
+            const params = new URLSearchParams(window.location.search);
+            const sharedRoom = (params.get('room') || '').trim().toUpperCase();
+            const sharedMode = (params.get('mode') || '').trim();
+            if (sharedMode && MODE_ROUTES[sharedMode]) {
+                state.mode = sharedMode;
+                document.getElementById('select-mode').value = sharedMode;
+            }
+            if (sharedRoom) {
+                document.getElementById('join-room-id-input').value = sharedRoom;
+                showJoinFeedback(`Detectamos la sala ${sharedRoom}. Ingresa tu nombre y pulsa "Unirme".`);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            bindEvents();
+            renderLobby();
+        });
+    </script>
+</body>
+</html>
