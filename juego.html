@@ -403,6 +403,54 @@
         const stopBotLoop = () => { if (botTimerId) { clearTimeout(botTimerId); botTimerId = null; } };
         const getPlayerImageUrl = (id, fb = '') => (customPlayerUrls[id] || fb || '').trim();
 
+        function getAllSignedPlayerKeys() {
+            const signed = new Set();
+            players.forEach(p => {
+                Object.values(p.lineup || {}).forEach(item => {
+                    if (!item) return;
+                    if (item.id) signed.add(`id:${String(item.id).toLowerCase()}`);
+                    if (item.name) signed.add(`name:${String(item.name).trim().toLowerCase()}`);
+                });
+            });
+            return signed;
+        }
+
+        function isPlayerAlreadySigned(candidate) {
+            if (!candidate) return false;
+            const signed = getAllSignedPlayerKeys();
+            const byId = candidate.id ? `id:${String(candidate.id).toLowerCase()}` : '';
+            const byName = candidate.name ? `name:${String(candidate.name).trim().toLowerCase()}` : '';
+            return (byId && signed.has(byId)) || (byName && signed.has(byName));
+        }
+
+        function pickNextCandidateForSlot(slot) {
+            const queue = slotQueues[slot.id] || [];
+            const fallbackPool = (PLAYER_POOLS[slot.poolKey] || []).map(item => ({
+                ...item,
+                slotCode: slot.code,
+                basePrice: VARIED_BASE_PRICES[0],
+                imageUrl: getPlayerImageUrl(item.id, item.imageUrl)
+            }));
+            const combined = [...queue, ...fallbackPool];
+            const startCursor = slotCursors[slot.id] || 0;
+
+            for (let offset = 0; offset < combined.length; offset++) {
+                const idx = (startCursor + offset) % combined.length;
+                const candidate = combined[idx];
+                if (!isPlayerAlreadySigned(candidate)) {
+                    return {
+                        candidate: { ...candidate, slotCode: slot.code, imageUrl: getPlayerImageUrl(candidate.id, candidate.imageUrl) },
+                        candidateNumber: startCursor + offset + 1
+                    };
+                }
+            }
+            const fallback = queue[startCursor % Math.max(1, queue.length)] || fallbackPool[0];
+            return {
+                candidate: { ...fallback, slotCode: slot.code, imageUrl: getPlayerImageUrl(fallback.id, fallback.imageUrl) },
+                candidateNumber: startCursor + 1
+            };
+        }
+
         function cleanupSync() {
             stopBotLoop();
             clearAutoRedirect();
@@ -638,7 +686,22 @@
             return `<div class="revealed-card w-full h-full rounded-xl p-3 flex flex-col justify-between text-left gap-2"><div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[11px] font-black">${p.slotCode || ''}</span><span class="px-2 py-0.5 rounded-md bg-slate-950/85 border border-emerald-400/50 text-emerald-300 text-[11px] font-black">${tag}</span></div>${visual}<div><p class="text-base sm:text-lg font-black text-white truncate">${p.name}</p><p class="text-xs font-semibold text-emerald-200 truncate">${p.club} • ${p.country}</p></div></div>`;
         }
 
-        function getEligiblePlayerIds(slotId) { return players.filter(p => !p.lineup[slotId]).map(p => p.id); }
+        function getEligiblePlayerIds(slotId) {
+            const slot = TACTICAL_SLOTS.find(s => s.id === slotId);
+            const poolKey = slot ? slot.poolKey : slotId;
+            return players
+                .filter(p => {
+                    if (p.lineup[slotId]) return false;
+                    const alreadyHasSamePool = Object.entries(p.lineup || {}).some(([k, val]) => {
+                        if (!val) return false;
+                        const kSlot = TACTICAL_SLOTS.find(s => s.id === k);
+                        return (kSlot ? kSlot.poolKey : k) === poolKey;
+                    });
+                    return !alreadyHasSamePool;
+                })
+                .map(p => p.id);
+        }
+
         function getLotNumberForSlot(slotId) { return Math.min(players.length, players.filter(p => Boolean(p.lineup[slotId])).length + 1); }
 
         function advanceSlotIfAllFilled(slotId) {
@@ -687,11 +750,9 @@
             if (currentSlotIndex >= TACTICAL_SLOTS.length) { openSummaryModal(); return; }
             if (!activeLot && matchMeta.isHost) {
                 const slot = TACTICAL_SLOTS[currentSlotIndex];
-                const cursor = slotCursors[slot.id] || 0;
-                const queue = slotQueues[slot.id] || [];
-                const cand = queue[cursor % queue.length];
+                const { candidate: cand, candidateNumber } = pickNextCandidateForSlot(slot);
                 activeLot = {
-                    slot, candidate: cand, candidateNumber: cursor + 1,
+                    slot, candidate: cand, candidateNumber,
                     basePrice: cand.basePrice, currentAmount: cand.basePrice,
                     hasBid: false, highestBidderId: null,
                     eligiblePlayerIds: getEligiblePlayerIds(slot.id),
@@ -824,6 +885,7 @@
             if (!matchMeta.isHost || !activeLot || activeLot.closed) return;
             stopBotLoop();
             if (!activeLot.hasBid || activeLot.highestBidderId === null) { await revealSkippedPlayer('Sin ofertas'); return; }
+            if (isPlayerAlreadySigned(activeLot.candidate)) { await revealSkippedPlayer('Jugador ya fichado • Saltado'); return; }
             activeLot.closed = true;
             const winner = players[activeLot.highestBidderId];
             winner.budget -= activeLot.currentAmount;
@@ -845,11 +907,9 @@
                 return;
             }
             const slot = TACTICAL_SLOTS[currentSlotIndex];
-            const cursor = slotCursors[slot.id] || 0;
-            const queue = slotQueues[slot.id] || [];
-            const cand = queue[cursor % queue.length];
+            const { candidate: cand, candidateNumber } = pickNextCandidateForSlot(slot);
             activeLot = {
-                slot, candidate: cand, candidateNumber: cursor + 1,
+                slot, candidate: cand, candidateNumber,
                 basePrice: cand.basePrice, currentAmount: cand.basePrice,
                 hasBid: false, highestBidderId: null,
                 eligiblePlayerIds: getEligiblePlayerIds(slot.id),
