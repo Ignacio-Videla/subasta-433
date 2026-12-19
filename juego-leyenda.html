@@ -30,6 +30,7 @@
         .jugador-silueta {
             filter: brightness(0) contrast(1.2) drop-shadow(0 0 12px rgba(251, 191, 36, 0.35)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.9));
             object-fit: contain; object-position: bottom center; transform: scale(1.06);
+            user-select: none; -webkit-user-drag: none;
         }
         .mystery-cutout {
             position: relative; width: 100%; height: 100%; border-radius: 1rem;
@@ -66,6 +67,7 @@
                         <h1 class="text-sm sm:text-lg font-black tracking-tight text-white truncate">Subasta Táctica 4-3-3</h1>
                         <span id="header-mode-badge" class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black uppercase">Leyendas</span>
                         <span id="header-room-badge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-mono font-bold">LEYENDA</span>
+                        <span id="header-sync-badge" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[10px] font-bold">LOCAL</span>
                     </div>
                     <p id="header-progress-pill" class="text-[11px] sm:text-xs text-amber-300 font-semibold truncate">Posición 1/11 • Modo Leyenda</p>
                 </div>
@@ -112,7 +114,7 @@
                         <span id="sidebar-current-pos-name" class="text-sm sm:text-base font-black text-white">Arquero (PO)</span>
                         <span id="sidebar-base-price" class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black">Base $25M</span>
                     </div>
-                    <p class="text-xs text-slate-400 mt-1">Ídolos históricos sin repetición.</p>
+                    <p class="text-xs text-slate-400 mt-1">Ídolos históricos sincronizados en vivo.</p>
                 </div>
                 <button type="button" id="btn-open-auction-sidebar" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow transition cursor-pointer">Abrir Sala de Subasta</button>
             </div>
@@ -151,14 +153,16 @@
                         <span>Subasta Leyendas activa</span>
                     </div>
                     <div id="auc-action-controls" class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-toggle-auto-bots" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs font-black transition cursor-pointer">Pausar Bots</button>
                         <button type="button" id="btn-skip-player" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 text-xs font-black cursor-pointer">Saltear leyenda</button>
                         <button type="button" id="btn-basta-close" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer">Basta / Adjudicar</button>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-slate-950/90 border border-slate-800 rounded-2xl p-4 items-center">
-                    <div class="sm:col-span-5 flex flex-col items-center">
+                    <div class="sm:col-span-5 flex flex-col items-center gap-2">
                         <div id="auc-visual-card" class="w-full max-w-[320px] h-72 sm:h-80 rounded-2xl p-3 flex flex-col justify-between bg-slate-900 border border-amber-500/40"></div>
+                        <button type="button" id="btn-quick-edit-candidate-url" class="text-[11px] font-bold text-slate-300 hover:text-amber-300 underline cursor-pointer">Editar URL de esta leyenda</button>
                     </div>
                     <div class="sm:col-span-7 space-y-3">
                         <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
@@ -194,22 +198,44 @@
         </div>
     </div>
 
-    <!-- Modal URLs -->
-    <div id="setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
-        <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-3xl p-5 space-y-4">
-            <h3 class="text-base font-black text-white">Ajustes Modo Leyenda</h3>
-            <div>
-                <label for="input-budget-select" class="block text-xs font-bold text-slate-400 mb-1">Presupuesto inicial</label>
-                <select id="input-budget-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white">
-                    <option value="1500">$1,500M</option>
-                    <option value="2000" selected>$2,000M</option>
-                    <option value="2500">$2,500M</option>
-                </select>
+    <!-- Modal URLs / Ajustes -->
+    <div id="setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+        <div class="w-full max-w-3xl bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden my-auto">
+            <div class="px-5 py-4 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-black text-white">URLs Leyendas y Presupuesto</h3>
+                <button type="button" id="btn-close-setup" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
             </div>
-            <p id="url-counter-label" class="text-xs text-slate-400">0 URLs cargadas</p>
-            <div class="flex justify-end gap-2">
-                <button type="button" id="btn-cancel-setup" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold cursor-pointer">Cerrar</button>
-                <button type="button" id="btn-save-urls-only" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">Guardar</button>
+            <div class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-budget-select" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Presupuesto inicial</label>
+                        <select id="input-budget-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none">
+                            <option value="1500">$1,500M</option>
+                            <option value="2000" selected>$2,000M</option>
+                            <option value="2500">$2,500M</option>
+                        </select>
+                    </div>
+                    <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-slate-300 flex items-center">URLs guardadas en <code class="text-amber-300 mx-1">subasta_433_player_urls_leyenda_v1</code>.</div>
+                </div>
+                <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p id="url-counter-label" class="text-xs text-slate-400">0 URLs cargadas</p>
+                        <button type="button" id="btn-clear-all-urls" class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-800/70 text-xs font-bold text-rose-200 cursor-pointer">Limpiar URLs</button>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="select-url-pool-filter" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                            <option value="ALL">Todas las posiciones</option>
+                            <option value="PO">PO</option><option value="DFI">DFI</option><option value="DFC">DFC</option><option value="DFD">DFD</option>
+                            <option value="MCD">MCD</option><option value="MC">MC</option><option value="EI">EI</option><option value="DC">DC</option><option value="ED">ED</option>
+                        </select>
+                        <input type="text" id="input-url-search" placeholder="Buscar leyenda..." class="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                    </div>
+                    <div id="player-url-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" id="btn-cancel-setup" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs font-bold cursor-pointer">Cerrar</button>
+                    <button type="button" id="btn-save-urls-only" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">Guardar</button>
+                </div>
             </div>
         </div>
     </div>
@@ -230,6 +256,7 @@
     </div>
 
     <script>
+        const FIREBASE_DB_URL = 'https://subasta-433-online-default-rtdb.firebaseio.com';
         const STORAGE_URLS_KEY = 'subasta_433_player_urls_leyenda_v1';
         const LOBBY_STORAGE_KEY = 'subasta_433_lobby_config_v1';
         const TOURNAMENT_SEED_KEY = 'subasta_433_tournament_seed_v1';
@@ -312,23 +339,35 @@
             ]
         };
 
-        let customPlayerUrls = {}, initialBudget = 2000;
-        let matchMeta = { roomId: 'LEYENDA', mode: 'Leyendas', botDifficulty: 'equilibrado' };
+        let customPlayerUrls = {}, initialBudget = 2000, matchSeed = 1;
+        let matchMeta = { roomId: 'LEYENDA', mode: 'Leyendas', botDifficulty: 'equilibrado', isOnline: false, isHost: true, myPlayerId: 0 };
         let players = [
             { id: 0, name: 'Jugador 1', isBot: false, role: 'Host', budget: 2000, lineup: {} },
             { id: 1, name: 'Jugador 2', isBot: false, role: 'Real', budget: 2000, lineup: {} }
         ];
-        let viewingPlayerId = 0, currentSlotIndex = 0, slotQueues = {}, slotCursors = {}, activeLot = null;
-        let botTimerId = null, autoRedirectTimerId = null;
+        let viewingPlayerId = 0, currentSlotIndex = 0, slotQueues = {}, slotCursors = {}, activeLot = null, lastReveal = null;
+        let autoBotsEnabled = true, botTimerId = null, autoRedirectTimerId = null, syncStream = null, syncPollId = null;
+        let lastRemoteRev = -1, matchRevision = 0, logEntries = [];
 
         const clearAutoRedirect = () => { if (autoRedirectTimerId) { clearTimeout(autoRedirectTimerId); autoRedirectTimerId = null; } };
         const stopBotLoop = () => { if (botTimerId) { clearTimeout(botTimerId); botTimerId = null; } };
+        const escapeAttr = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const isValidHttpUrl = (s) => { try { const u = new URL((s || '').trim()); return u.protocol === 'https:' || u.protocol === 'http:'; } catch { return false; } };
         const shuffleArray = (list) => { const c = list.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
-        const pickVariedBasePrice = (last) => { const pool = VARIED_BASE_PRICES.filter(p => p !== last); return (pool.length ? pool : VARIED_BASE_PRICES)[Math.floor(Math.random() * (pool.length ? pool.length : VARIED_BASE_PRICES.length))]; };
+        const seededRandom = (seed) => { let t = seed % 2147483647; if (t <= 0) t += 2147483646; return () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646; }; };
+        const shuffleSeeded = (list, rng) => { const c = list.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+
+        const roomMatchUrl = () => `${FIREBASE_DB_URL}/rooms/${encodeURIComponent(matchMeta.roomId)}/match.json`;
+        const roomRootUrl = () => `${FIREBASE_DB_URL}/rooms/${encodeURIComponent(matchMeta.roomId)}.json`;
 
         function loadLobbyConfig() {
             const params = new URLSearchParams(window.location.search);
             matchMeta.roomId = (params.get('room') || 'LEYENDA').trim().toUpperCase();
+            matchMeta.isOnline = matchMeta.roomId !== 'LEYENDA' && matchMeta.roomId !== 'LOCAL';
+            const roleParam = (params.get('role') || '').toLowerCase();
+            const savedRole = localStorage.getItem(`subasta_433_role_${matchMeta.roomId}`) || sessionStorage.getItem('subasta_433_role') || '';
+            matchMeta.isHost = roleParam === 'guest' || savedRole === 'guest' ? false : true;
+
             try {
                 const raw = localStorage.getItem(LOBBY_STORAGE_KEY);
                 if (raw) {
@@ -347,19 +386,144 @@
         }
 
         function loadSavedUrls() { try { customPlayerUrls = JSON.parse(localStorage.getItem(STORAGE_URLS_KEY) || '{}') || {}; } catch { customPlayerUrls = {}; } }
+        function saveUrlsToStorage() { try { localStorage.setItem(STORAGE_URLS_KEY, JSON.stringify(customPlayerUrls)); } catch {} }
+        const getPlayerImageUrl = (id) => (customPlayerUrls[id] || '').trim();
+        function setPlayerImageUrl(id, url) { const clean = (url || '').trim(); if (clean) customPlayerUrls[id] = clean; else delete customPlayerUrls[id]; saveUrlsToStorage(); updateUrlCounterLabel(); }
         function updateUrlCounterLabel() { const c = Object.values(customPlayerUrls).filter(u => typeof u === 'string' && u.trim()).length; const el = document.getElementById('url-counter-label'); if (el) el.textContent = `${c} URLs cargadas`; }
 
-        function buildMatchQueues() {
+        function renderUrlEditorList() {
+            const list = document.getElementById('player-url-list');
+            if (!list) return;
+            const filter = document.getElementById('select-url-pool-filter').value;
+            const q = (document.getElementById('input-url-search').value || '').trim().toLowerCase();
+            list.innerHTML = '';
+            Object.entries(PLAYER_POOLS).forEach(([pos, arr]) => {
+                if (filter !== 'ALL' && filter !== pos) return;
+                arr.forEach(p => {
+                    if (q && !p.name.toLowerCase().includes(q) && !p.club.toLowerCase().includes(q)) return;
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2';
+                    row.innerHTML = `<span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 shrink-0">${pos}</span><span class="text-xs font-bold text-white w-44 truncate">${p.name}</span><input type="text" value="${escapeAttr(getPlayerImageUrl(p.id))}" placeholder="https://..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 outline-none">`;
+                    row.querySelector('input').addEventListener('change', (e) => setPlayerImageUrl(p.id, e.target.value));
+                    list.appendChild(row);
+                });
+            });
+            updateUrlCounterLabel();
+        }
+
+        function buildMatchQueues(seed = matchSeed) {
+            const rng = seededRandom(seed);
             slotQueues = {}; slotCursors = {};
             TACTICAL_SLOTS.forEach(slot => {
-                const pool = shuffleArray(PLAYER_POOLS[slot.poolKey]);
+                const pool = shuffleSeeded(PLAYER_POOLS[slot.poolKey], rng);
                 let prev = null;
                 slotQueues[slot.id] = pool.map(item => {
-                    const basePrice = pickVariedBasePrice(prev); prev = basePrice;
+                    const choices = VARIED_BASE_PRICES.filter(p => p !== prev);
+                    const basePrice = choices[Math.floor(rng() * choices.length)];
+                    prev = basePrice;
                     return { ...item, slotCode: slot.code, basePrice };
                 });
                 slotCursors[slot.id] = 0;
             });
+        }
+
+        function serializeMatchState() {
+            return {
+                rev: matchRevision, seed: matchSeed, mode: matchMeta.mode, botDifficulty: matchMeta.botDifficulty,
+                initialBudget, currentSlotIndex, slotCursors, autoBotsEnabled, players,
+                activeLot: activeLot ? {
+                    slotId: activeLot.slot.id, candidateId: activeLot.candidate.id, candidateNumber: activeLot.candidateNumber,
+                    basePrice: activeLot.basePrice, currentAmount: activeLot.currentAmount, hasBid: activeLot.hasBid,
+                    highestBidderId: activeLot.highestBidderId, eligiblePlayerIds: activeLot.eligiblePlayerIds,
+                    passedPlayerIds: Array.from(activeLot.passedPlayerIds || []), closed: activeLot.closed
+                } : null,
+                lastReveal, logs: logEntries.slice(-40), updatedAt: Date.now()
+            };
+        }
+
+        function applyRemoteMatchState(remote) {
+            if (!remote || typeof remote !== 'object') return;
+            const rev = Number(remote.rev || 0);
+            if (rev <= lastRemoteRev) return;
+            lastRemoteRev = rev; matchRevision = rev;
+
+            if (remote.seed && Number(remote.seed) !== matchSeed) { matchSeed = Number(remote.seed); buildMatchQueues(matchSeed); }
+            if (Array.isArray(remote.players) && remote.players.length) players = remote.players.map((p, i) => ({ ...p, id: i, lineup: p.lineup || {} }));
+            if (remote.slotCursors && typeof remote.slotCursors === 'object') slotCursors = { ...slotCursors, ...remote.slotCursors };
+            currentSlotIndex = Number(remote.currentSlotIndex || 0);
+            autoBotsEnabled = remote.autoBotsEnabled !== false;
+            lastReveal = remote.lastReveal || null;
+            logEntries = Array.isArray(remote.logs) ? remote.logs : [];
+
+            if (remote.activeLot) {
+                const slot = TACTICAL_SLOTS.find(s => s.id === remote.activeLot.slotId) || TACTICAL_SLOTS[0];
+                const cand = (slotQueues[slot.id] || []).find(c => c.id === remote.activeLot.candidateId)
+                    || (PLAYER_POOLS[slot.poolKey] || []).find(c => c.id === remote.activeLot.candidateId)
+                    || PLAYER_POOLS[slot.poolKey][0];
+                activeLot = {
+                    slot, candidate: { ...cand, slotCode: slot.code },
+                    candidateNumber: Number(remote.activeLot.candidateNumber || 1),
+                    basePrice: Number(remote.activeLot.basePrice || 25),
+                    currentAmount: Number(remote.activeLot.currentAmount || 25),
+                    hasBid: Boolean(remote.activeLot.hasBid),
+                    highestBidderId: remote.activeLot.highestBidderId ?? null,
+                    eligiblePlayerIds: Array.isArray(remote.activeLot.eligiblePlayerIds) ? remote.activeLot.eligiblePlayerIds : getEligiblePlayerIds(slot.id),
+                    passedPlayerIds: new Set(Array.isArray(remote.activeLot.passedPlayerIds) ? remote.activeLot.passedPlayerIds : []),
+                    closed: Boolean(remote.activeLot.closed)
+                };
+            } else {
+                activeLot = null;
+            }
+
+            renderAll();
+            const modal = document.getElementById('auction-modal');
+            if (modal && !modal.classList.contains('hidden') && activeLot) hydrateAuctionUI();
+            if (matchMeta.isHost && activeLot && !activeLot.closed) scheduleNextBotTurn(850);
+        }
+
+        async function commitMatchState(logHtml = null) {
+            if (logHtml) logEntries.push(logHtml);
+            matchRevision = Math.max(matchRevision + 1, lastRemoteRev + 1);
+            lastRemoteRev = matchRevision;
+            if (!matchMeta.isOnline) return;
+            try {
+                await fetch(roomMatchUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(serializeMatchState()) });
+                document.getElementById('header-sync-badge').textContent = matchMeta.isHost ? 'HOST LIVE' : 'GUEST LIVE';
+            } catch {
+                document.getElementById('header-sync-badge').textContent = 'Error Sync';
+            }
+        }
+
+        async function initFirebaseSync() {
+            if (!matchMeta.isOnline) { document.getElementById('header-sync-badge').textContent = 'LOCAL'; return; }
+            try {
+                const res = await fetch(roomRootUrl(), { cache: 'no-store' });
+                const room = res.ok ? await res.json() : null;
+                if (room) {
+                    initialBudget = Number(room.budget) || initialBudget;
+                    matchMeta.botDifficulty = room.botDifficulty || matchMeta.botDifficulty;
+                    if (Array.isArray(room.participants) && room.participants.length) {
+                        players = room.participants.slice(0, 8).map((p, idx) => ({
+                            id: idx, name: (p.name || `Jugador ${idx + 1}`).trim(),
+                            isBot: Boolean(p.isBot), role: p.role || (p.isBot ? 'DT Bot' : 'Real'),
+                            budget: initialBudget, lineup: {}
+                        }));
+                        const myIdx = players.findIndex(p => !p.isBot && p.role !== 'Host');
+                        if (!matchMeta.isHost && myIdx >= 0) matchMeta.myPlayerId = myIdx;
+                    }
+                    if (room.match) applyRemoteMatchState(room.match);
+                    else if (matchMeta.isHost) {
+                        matchSeed = Date.now() % 1000000; buildMatchQueues(matchSeed);
+                        await commitMatchState(`👑 Sala Leyendas <strong>${matchMeta.roomId}</strong> lista.`);
+                    }
+                }
+                document.getElementById('header-sync-badge').textContent = matchMeta.isHost ? 'HOST LIVE' : 'GUEST LIVE';
+            } catch {
+                document.getElementById('header-sync-badge').textContent = 'OFFLINE';
+            }
+            const poll = async () => { try { const r = await fetch(roomMatchUrl(), { cache: 'no-store' }); if (r.ok) applyRemoteMatchState(await r.json()); } catch {} };
+            try { syncStream = new EventSource(`${roomMatchUrl()}?sse=true`); syncStream.addEventListener('put', poll); syncStream.addEventListener('patch', poll); } catch {}
+            syncPollId = setInterval(poll, 1200);
         }
 
         const getEligiblePlayerIds = (slotId) => players.filter(p => !p.lineup[slotId]).map(p => p.id);
@@ -374,37 +538,172 @@
             currentSlotIndex = TACTICAL_SLOTS.length;
         }
 
-        function pushAuctionLog(html) { const f = document.getElementById('auc-log-feed'); const d = document.createElement('div'); d.className = 'text-slate-200'; d.innerHTML = html; f.appendChild(d); f.scrollTop = f.scrollHeight; }
-
         function scheduleNextBotTurn(delay = 850) {
             stopBotLoop();
-            if (!activeLot || activeLot.closed) return;
-            botTimerId = setTimeout(() => {
+            if (!matchMeta.isHost || !autoBotsEnabled || !activeLot || activeLot.closed) return;
+            botTimerId = setTimeout(async () => {
                 if (!activeLot || activeLot.closed) return;
                 const contenders = activeLot.eligiblePlayerIds.filter(id => !activeLot.passedPlayerIds.has(id));
-                if (contenders.length === 0) {
-                    if (activeLot.hasBid && activeLot.highestBidderId !== null) closeAuctionWithBasta('Todos pasaron • Adjudicado');
-                    else revealSkippedPlayer('Todos pasaron sin ofertas');
+                if (!contenders.length) {
+                    if (activeLot.hasBid && activeLot.highestBidderId !== null) await closeAuctionWithBasta('Todos pasaron • Adjudicado');
+                    else await revealSkippedPlayer('Todos pasaron sin ofertas');
                     return;
                 }
-                const bots = shuffleArray(players.filter(p => p.isBot && contenders.includes(p.id)));
+                const bots = shuffleArray(players.filter(p => p.isBot && contenders.includes(p.id) && p.id !== activeLot.highestBidderId));
                 for (const bot of bots) {
-                    if (activeLot.highestBidderId === bot.id) continue;
                     const next = activeLot.hasBid ? activeLot.currentAmount + 25 : activeLot.basePrice;
                     if (bot.budget >= next && next <= activeLot.basePrice * 2.1 && Math.random() <= 0.55) {
                         activeLot.currentAmount = next; activeLot.hasBid = true; activeLot.highestBidderId = bot.id;
-                        updateBidHeader(); renderBiddersGrid(); pushAuctionLog(`🤖 <strong>${bot.name}</strong> ofertó <strong class="text-amber-300">$${next}M</strong>.`);
-                        scheduleNextBotTurn(850); return;
+                        await commitMatchState(`🤖 <strong>${bot.name}</strong> ofertó <strong class="text-amber-300">$${next}M</strong>.`);
+                        renderAll(); hydrateAuctionUI(); scheduleNextBotTurn(850); return;
                     }
                     activeLot.passedPlayerIds.add(bot.id);
-                    pushAuctionLog(`🤖 <strong>${bot.name}</strong> pasa.`);
-                    renderBiddersGrid(); scheduleNextBotTurn(850); return;
+                    await commitMatchState(`🤖 <strong>${bot.name}</strong> pasa.`);
+                    renderAll(); hydrateAuctionUI(); scheduleNextBotTurn(850); return;
                 }
             }, delay);
         }
 
-        function openAuctionModal() {
+        async function openAuctionModal() {
             if (currentSlotIndex >= TACTICAL_SLOTS.length) { openSummaryModal(); return; }
+            if (!activeLot && matchMeta.isHost) {
+                const slot = TACTICAL_SLOTS[currentSlotIndex];
+                const cursor = slotCursors[slot.id] || 0;
+                const cand = slotQueues[slot.id][cursor % slotQueues[slot.id].length];
+                activeLot = {
+                    slot, candidate: cand, candidateNumber: cursor + 1,
+                    basePrice: cand.basePrice, currentAmount: cand.basePrice,
+                    hasBid: false, highestBidderId: null,
+                    eligiblePlayerIds: getEligiblePlayerIds(slot.id),
+                    passedPlayerIds: new Set(), closed: false
+                };
+                lastReveal = null;
+                await commitMatchState(`👑 Subasta Leyendas iniciada en <strong>$${cand.basePrice}M</strong>.`);
+            }
+            const m = document.getElementById('auction-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+            hydrateAuctionUI();
+            if (matchMeta.isHost) scheduleNextBotTurn(850);
+        }
+
+        function hydrateAuctionUI() {
+            if (!activeLot) return;
+            const { slot, candidate, candidateNumber, basePrice, currentAmount, hasBid, highestBidderId, closed } = activeLot;
+            document.getElementById('auc-pos-badge').textContent = slot.code;
+            document.getElementById('auc-pos-title').textContent = `${slot.name} (${slot.code})`;
+            document.getElementById('auc-lot-badge').textContent = `Lote ${getLotNumberForSlot(slot.id)}/${players.length}`;
+            document.getElementById('auc-candidate-badge').textContent = `Leyenda #${candidateNumber}`;
+
+            const feed = document.getElementById('auc-log-feed');
+            feed.innerHTML = logEntries.map(l => `<div class="text-slate-200 leading-snug">${l}</div>`).join('');
+            feed.scrollTop = feed.scrollHeight;
+
+            const card = document.getElementById('auc-visual-card');
+            const panel = document.getElementById('auc-reveal-panel');
+            const customUrl = getPlayerImageUrl(candidate.id);
+            if (!closed) {
+                const body = isValidHttpUrl(customUrl)
+                    ? `<div class="relative w-full h-full rounded-xl bg-slate-950 overflow-hidden flex items-end justify-center pt-2"><img src="${escapeAttr(customUrl)}" class="jugador-silueta w-full h-full"><span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-950/90 text-amber-300 text-xs font-black">?</span></div>`
+                    : `<div class="mystery-cutout"><div class="mystery-head text-2xl">?</div><div class="mystery-shoulders"><span class="text-xs font-black text-amber-200">#${candidateNumber}</span></div></div>`;
+                card.innerHTML = `<div class="flex justify-between text-[11px] font-black"><span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950">Base $${basePrice}M</span><span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300">${slot.code}</span></div><div class="my-1.5 flex-1 min-h-0 overflow-hidden">${body}</div><div class="text-center text-xs font-bold text-amber-200">Silueta Leyenda</div>`;
+                panel.classList.add('hidden');
+                document.getElementById('auc-action-controls').classList.toggle('hidden', !matchMeta.isHost);
+            } else if (lastReveal) {
+                card.innerHTML = `<div class="revealed-card w-full h-full rounded-xl p-3 flex flex-col justify-between"><span class="text-xs font-black text-amber-300">${lastReveal.tag}</span><div class="text-center"><p class="text-xl font-black text-white">${candidate.name}</p><p class="text-xs text-amber-200">${candidate.club} • ${candidate.country}</p></div><span class="text-xs text-slate-300">Base $${basePrice}M</span></div>`;
+                panel.classList.remove('hidden');
+                panel.className = 'p-4 sm:p-5 rounded-2xl border bg-amber-500/15 border-amber-400/60 space-y-3';
+                document.getElementById('auc-reveal-kicker').textContent = lastReveal.kicker;
+                document.getElementById('auc-reveal-headline').textContent = lastReveal.headline;
+                document.getElementById('auc-reveal-subtext').textContent = lastReveal.subtext;
+                document.getElementById('btn-next-silhouette').classList.toggle('hidden', !matchMeta.isHost);
+            }
+
+            document.getElementById('auc-base-hint').textContent = `Base: $${basePrice}M`;
+            document.getElementById('auc-current-amount').textContent = `$${currentAmount}M`;
+            const chip = document.getElementById('auc-leader-chip');
+            if (!hasBid || highestBidderId === null) {
+                chip.textContent = 'Sin ofertas aún'; chip.className = 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-slate-800 text-slate-300';
+            } else {
+                chip.textContent = `Lidera ${players[highestBidderId].name} con $${currentAmount}M`;
+                chip.className = 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-amber-500/20 border border-amber-400/50 text-amber-300';
+            }
+            document.getElementById('btn-toggle-auto-bots').textContent = autoBotsEnabled ? 'Pausar Bots' : 'Reanudar Bots';
+            renderBiddersGrid();
+        }
+
+        function renderBiddersGrid() {
+            const grid = document.getElementById('auc-bidders-grid'); grid.innerHTML = '';
+            if (!activeLot) return;
+            players.forEach(p => {
+                const isMe = !matchMeta.isOnline || p.id === matchMeta.myPlayerId || matchMeta.isHost;
+                const eligible = !activeLot.closed && activeLot.eligiblePlayerIds.includes(p.id) && !activeLot.passedPlayerIds.has(p.id);
+                const card = document.createElement('div'); card.className = 'rounded-2xl p-3 border border-slate-700 bg-slate-900/90 space-y-2';
+                card.innerHTML = `<div class="flex justify-between"><span class="text-xs font-black text-white">${p.name}</span><span class="text-xs font-bold text-amber-400">$${p.budget}M</span></div>`;
+                if (!p.isBot && eligible && isMe) {
+                    const row = document.createElement('div'); row.className = 'flex gap-1.5';
+                    [25, 50, 100].forEach(inc => {
+                        const b = document.createElement('button'); b.type = 'button';
+                        b.className = 'flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-black cursor-pointer';
+                        b.textContent = `+$${inc}M`;
+                        b.onclick = async () => {
+                            const next = activeLot.hasBid ? activeLot.currentAmount + inc : activeLot.basePrice + inc;
+                            if (p.budget < next) return;
+                            activeLot.currentAmount = next; activeLot.hasBid = true; activeLot.highestBidderId = p.id;
+                            await commitMatchState(`💰 <strong>${p.name}</strong> ofertó <strong>$${next}M</strong>.`);
+                            renderAll(); hydrateAuctionUI();
+                            if (matchMeta.isHost) scheduleNextBotTurn(750);
+                        };
+                        row.appendChild(b);
+                    });
+                    const passBtn = document.createElement('button'); passBtn.type = 'button';
+                    passBtn.className = 'px-2.5 py-1.5 rounded-lg bg-rose-950 text-rose-200 text-[11px] font-black cursor-pointer';
+                    passBtn.textContent = 'Pasar';
+                    passBtn.onclick = async () => {
+                        activeLot.passedPlayerIds.add(p.id);
+                        await commitMatchState(`⏭️ <strong>${p.name}</strong> pasó.`);
+                        if (matchMeta.isHost && activeLot.eligiblePlayerIds.every(id => activeLot.passedPlayerIds.has(id))) {
+                            if (activeLot.hasBid && activeLot.highestBidderId !== null) await closeAuctionWithBasta('Todos pasaron • Adjudicado');
+                            else await revealSkippedPlayer('Todos pasaron sin ofertas');
+                        } else { renderAll(); hydrateAuctionUI(); }
+                    };
+                    row.appendChild(passBtn); card.appendChild(row);
+                }
+                grid.appendChild(card);
+            });
+        }
+
+        async function revealSkippedPlayer(reason) {
+            if (!matchMeta.isHost || !activeLot || activeLot.closed) return;
+            stopBotLoop(); activeLot.closed = true;
+            slotCursors[activeLot.slot.id] = (slotCursors[activeLot.slot.id] || 0) + 1;
+            lastReveal = { tag: 'REVELADO', kicker: reason, headline: `Era ${activeLot.candidate.name}`, subtext: `${activeLot.candidate.club} • ${activeLot.candidate.country}` };
+            await commitMatchState(`😬 Era <strong>${activeLot.candidate.name}</strong> (${reason}).`);
+            renderAll(); hydrateAuctionUI();
+        }
+
+        async function closeAuctionWithBasta(reason) {
+            if (!matchMeta.isHost || !activeLot || activeLot.closed) return;
+            stopBotLoop();
+            if (!activeLot.hasBid || activeLot.highestBidderId === null) { await revealSkippedPlayer('Sin ofertas'); return; }
+            activeLot.closed = true;
+            const winner = players[activeLot.highestBidderId];
+            winner.budget -= activeLot.currentAmount;
+            winner.lineup[activeLot.slot.id] = { ...activeLot.candidate, paidPrice: activeLot.currentAmount };
+            slotCursors[activeLot.slot.id] = (slotCursors[activeLot.slot.id] || 0) + 1;
+            advanceSlotIfAllFilled(activeLot.slot.id);
+            lastReveal = { tag: `FICHAJE $${activeLot.currentAmount}M`, kicker: `${reason} • ${winner.name}`, headline: `${activeLot.candidate.name} ficha por ${winner.name} ($${activeLot.currentAmount}M)`, subtext: currentSlotIndex >= TACTICAL_SLOTS.length ? '¡Plantillas completas!' : 'Siguiente leyenda lista.' };
+            await commitMatchState(`🏆 <strong>${activeLot.candidate.name}</strong> fichó por <strong>${winner.name}</strong> ($${activeLot.currentAmount}M).`);
+            renderAll(); hydrateAuctionUI();
+        }
+
+        async function handleNextSilhouetteClick() {
+            if (!matchMeta.isHost) return;
+            activeLot = null; lastReveal = null;
+            if (currentSlotIndex >= TACTICAL_SLOTS.length) {
+                await commitMatchState();
+                document.getElementById('auction-modal').classList.add('hidden');
+                openSummaryModal();
+                return;
+            }
             const slot = TACTICAL_SLOTS[currentSlotIndex];
             const cursor = slotCursors[slot.id] || 0;
             const cand = slotQueues[slot.id][cursor % slotQueues[slot.id].length];
@@ -415,90 +714,9 @@
                 eligiblePlayerIds: getEligiblePlayerIds(slot.id),
                 passedPlayerIds: new Set(), closed: false
             };
-            document.getElementById('auc-pos-badge').textContent = slot.code;
-            document.getElementById('auc-pos-title').textContent = `${slot.name} (${slot.code})`;
-            document.getElementById('auc-lot-badge').textContent = `Lote ${getLotNumberForSlot(slot.id)}/${players.length}`;
-            document.getElementById('auc-candidate-badge').textContent = `Leyenda #${cursor + 1}`;
-            document.getElementById('auc-visual-card').innerHTML = `<div class="flex justify-between text-[11px] font-black"><span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950">Base $${cand.basePrice}M</span><span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300">${slot.code}</span></div><div class="mystery-cutout my-1.5 flex-1"><div class="mystery-head text-2xl">?</div><div class="mystery-shoulders"><span class="text-xs font-black text-amber-200">#${cursor + 1}</span></div></div><div class="text-center text-xs font-bold text-amber-200">Silueta Leyenda</div>`;
-            document.getElementById('auc-reveal-panel').classList.add('hidden');
-            document.getElementById('auc-action-controls').classList.remove('hidden');
-            document.getElementById('auc-log-feed').innerHTML = `<div class="text-amber-200">👑 Subasta Leyendas iniciada en <strong>$${cand.basePrice}M</strong>.</div>`;
-            updateBidHeader(); renderBiddersGrid();
-            const m = document.getElementById('auction-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+            await commitMatchState(`👑 Siguiente leyenda: <strong>${cand.name}</strong> (${slot.code}) • Base $${cand.basePrice}M.`);
+            renderAll(); hydrateAuctionUI();
             scheduleNextBotTurn(850);
-        }
-
-        function updateBidHeader() {
-            document.getElementById('auc-base-hint').textContent = `Base: $${activeLot.basePrice}M`;
-            document.getElementById('auc-current-amount').textContent = `$${activeLot.currentAmount}M`;
-            const chip = document.getElementById('auc-leader-chip');
-            if (!activeLot.hasBid || activeLot.highestBidderId === null) {
-                chip.textContent = 'Sin ofertas aún'; chip.className = 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-slate-800 text-slate-300';
-            } else {
-                chip.textContent = `Lidera ${players[activeLot.highestBidderId].name} con $${activeLot.currentAmount}M`;
-                chip.className = 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-amber-500/20 border border-amber-400/50 text-amber-300';
-            }
-        }
-
-        function renderBiddersGrid() {
-            const grid = document.getElementById('auc-bidders-grid'); grid.innerHTML = '';
-            players.forEach(p => {
-                const eligible = !activeLot.closed && activeLot.eligiblePlayerIds.includes(p.id) && !activeLot.passedPlayerIds.has(p.id);
-                const card = document.createElement('div'); card.className = 'rounded-2xl p-3 border border-slate-700 bg-slate-900/90 space-y-2';
-                card.innerHTML = `<div class="flex justify-between"><span class="text-xs font-black text-white">${p.name}</span><span class="text-xs font-bold text-amber-400">$${p.budget}M</span></div>`;
-                if (!p.isBot && eligible) {
-                    const row = document.createElement('div'); row.className = 'flex gap-1.5';
-                    [25, 50, 100].forEach(inc => {
-                        const b = document.createElement('button'); b.type = 'button';
-                        b.className = 'flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-black cursor-pointer';
-                        b.textContent = `+$${inc}M`;
-                        b.onclick = () => {
-                            const next = activeLot.hasBid ? activeLot.currentAmount + inc : activeLot.basePrice + inc;
-                            if (p.budget < next) return;
-                            activeLot.currentAmount = next; activeLot.hasBid = true; activeLot.highestBidderId = p.id;
-                            updateBidHeader(); renderBiddersGrid(); pushAuctionLog(`💰 <strong>${p.name}</strong> ofertó <strong>$${next}M</strong>.`);
-                            scheduleNextBotTurn(750);
-                        };
-                        row.appendChild(b);
-                    });
-                    const passBtn = document.createElement('button'); passBtn.type = 'button';
-                    passBtn.className = 'px-2.5 py-1.5 rounded-lg bg-rose-950 text-rose-200 text-[11px] font-black cursor-pointer';
-                    passBtn.textContent = 'Pasar';
-                    passBtn.onclick = () => { activeLot.passedPlayerIds.add(p.id); renderBiddersGrid(); };
-                    row.appendChild(passBtn); card.appendChild(row);
-                }
-                grid.appendChild(card);
-            });
-        }
-
-        function revealSkippedPlayer(reason) {
-            stopBotLoop(); activeLot.closed = true;
-            slotCursors[activeLot.slot.id] = (slotCursors[activeLot.slot.id] || 0) + 1;
-            document.getElementById('auc-action-controls').classList.add('hidden');
-            document.getElementById('auc-visual-card').innerHTML = `<div class="revealed-card w-full h-full rounded-xl p-3 flex flex-col justify-between"><span class="text-xs font-black text-amber-300">REVELADO</span><div class="text-center"><p class="text-xl font-black text-white">${activeLot.candidate.name}</p><p class="text-xs text-amber-200">${activeLot.candidate.club} • ${activeLot.candidate.country}</p></div><span class="text-xs text-slate-300">Base $${activeLot.basePrice}M</span></div>`;
-            const panel = document.getElementById('auc-reveal-panel'); panel.classList.remove('hidden'); panel.className = 'p-4 rounded-2xl border bg-amber-500/15 border-amber-400/60 space-y-3';
-            document.getElementById('auc-reveal-kicker').textContent = reason;
-            document.getElementById('auc-reveal-headline').textContent = `Era ${activeLot.candidate.name}`;
-            document.getElementById('auc-reveal-subtext').textContent = `${activeLot.candidate.club} • ${activeLot.candidate.country}`;
-            renderAll();
-        }
-
-        function closeAuctionWithBasta(reason) {
-            stopBotLoop();
-            if (!activeLot.hasBid || activeLot.highestBidderId === null) { revealSkippedPlayer('Sin ofertas'); return; }
-            activeLot.closed = true;
-            const winner = players[activeLot.highestBidderId];
-            winner.budget -= activeLot.currentAmount;
-            winner.lineup[activeLot.slot.id] = { ...activeLot.candidate, paidPrice: activeLot.currentAmount };
-            slotCursors[activeLot.slot.id] = (slotCursors[activeLot.slot.id] || 0) + 1;
-            advanceSlotIfAllFilled(activeLot.slot.id);
-            document.getElementById('auc-action-controls').classList.add('hidden');
-            document.getElementById('auc-visual-card').innerHTML = `<div class="revealed-card w-full h-full rounded-xl p-3 flex flex-col justify-between"><span class="text-xs font-black text-amber-300">FICHAJE $${activeLot.currentAmount}M</span><div class="text-center"><p class="text-xl font-black text-white">${activeLot.candidate.name}</p><p class="text-xs text-amber-200">${winner.name}</p></div><span class="text-xs text-slate-300">${activeLot.candidate.club}</span></div>`;
-            const panel = document.getElementById('auc-reveal-panel'); panel.classList.remove('hidden'); panel.className = 'p-4 rounded-2xl border bg-amber-500/15 border-amber-400/60 space-y-3';
-            document.getElementById('auc-reveal-kicker').textContent = `${reason} • ${winner.name}`;
-            document.getElementById('auc-reveal-headline').textContent = `${activeLot.candidate.name} ficha por ${winner.name} ($${activeLot.currentAmount}M)`;
-            document.getElementById('auc-reveal-subtext').textContent = currentSlotIndex >= TACTICAL_SLOTS.length ? '¡Plantillas completas!' : 'Siguiente leyenda lista.';
-            renderAll();
         }
 
         function persistAuctionForTournament() {
@@ -539,6 +757,10 @@
         function renderAll() {
             const viewed = players[viewingPlayerId] || players[0];
             document.getElementById('pitch-owner-title').textContent = `Cancha de ${viewed.name} (4-3-3)`;
+            document.getElementById('sidebar-roster-title').textContent = `Plantilla • ${viewed.name}`;
+            const spent = Object.values(viewed.lineup).reduce((s, i) => s + (i.paidPrice || 0), 0);
+            document.getElementById('sidebar-spent-total').textContent = `Gastado: $${spent}M`;
+
             const grid = document.getElementById('players-cards-grid'); grid.innerHTML = '';
             players.forEach((p, idx) => {
                 const btn = document.createElement('button'); btn.type = 'button';
@@ -556,7 +778,7 @@
                 node.innerHTML = signed
                     ? `<span class="px-1.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black">${slot.code}</span><span class="text-[10px] font-black truncate w-full">${signed.name}</span><span class="text-[9px] text-amber-300">$${signed.paidPrice}M</span>`
                     : `<span class="px-1.5 rounded bg-slate-800 text-amber-300 text-[9px] font-black">${slot.code}</span><span class="text-[9px] mt-0.5">Vacante</span>`;
-                node.onclick = () => { if (!activeLot || activeLot.closed) currentSlotIndex = idx; openAuctionModal(); };
+                node.onclick = () => { if (matchMeta.isHost && (!activeLot || activeLot.closed)) currentSlotIndex = idx; openAuctionModal(); };
                 layer.appendChild(node);
             });
 
@@ -565,23 +787,62 @@
                 const s = viewed.lineup[slot.id];
                 list.innerHTML += `<div class="flex justify-between px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs"><span><strong class="text-amber-300 mr-1">${slot.code}</strong>${s ? s.name : 'Sin fichar'}</span><span class="text-amber-300">${s ? `$${s.paidPrice}M` : '—'}</span></div>`;
             });
+            const slot = TACTICAL_SLOTS[Math.min(10, currentSlotIndex)];
             document.getElementById('sidebar-slot-counter').textContent = `${Math.min(11, currentSlotIndex + 1)} / 11`;
+            document.getElementById('sidebar-current-pos-name').textContent = `${slot.name} (${slot.code})`;
+            document.getElementById('sidebar-base-price').textContent = `Base $${activeLot ? activeLot.basePrice : 25}M`;
             document.getElementById('header-progress-pill').textContent = `Posición ${Math.min(11, currentSlotIndex + 1)}/11 • Modo Leyenda`;
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            loadLobbyConfig(); loadSavedUrls(); updateUrlCounterLabel(); buildMatchQueues(); renderAll();
+        document.addEventListener('DOMContentLoaded', async () => {
+            loadLobbyConfig(); loadSavedUrls(); updateUrlCounterLabel(); buildMatchQueues(matchSeed); renderAll();
+
             ['btn-open-auction-top', 'btn-open-auction-pitch', 'btn-open-auction-sidebar'].forEach(id => document.getElementById(id).onclick = openAuctionModal);
             document.getElementById('btn-close-auction-modal').onclick = () => { stopBotLoop(); document.getElementById('auction-modal').classList.add('hidden'); };
-            document.getElementById('btn-skip-player').onclick = () => revealSkippedPlayer('Salteado');
-            document.getElementById('btn-basta-close').onclick = () => closeAuctionWithBasta('Basta');
-            document.getElementById('btn-next-silhouette').onclick = () => { document.getElementById('auction-modal').classList.add('hidden'); if (currentSlotIndex >= TACTICAL_SLOTS.length) openSummaryModal(); else openAuctionModal(); };
+            document.getElementById('btn-skip-player').onclick = () => revealSkippedPlayer('Salteado por Host');
+            document.getElementById('btn-basta-close').onclick = () => closeAuctionWithBasta('Basta / Adjudicar');
+            document.getElementById('btn-next-silhouette').onclick = handleNextSilhouetteClick;
+            document.getElementById('btn-toggle-auto-bots').onclick = async () => {
+                if (!matchMeta.isHost) return;
+                autoBotsEnabled = !autoBotsEnabled;
+                await commitMatchState();
+                hydrateAuctionUI();
+                if (autoBotsEnabled) scheduleNextBotTurn(500);
+            };
+            document.getElementById('btn-quick-edit-candidate-url').onclick = () => {
+                renderUrlEditorList();
+                document.getElementById('setup-modal').classList.remove('hidden');
+                document.getElementById('setup-modal').classList.add('flex');
+            };
             document.getElementById('btn-start-tournament').onclick = goToTournament;
             document.getElementById('btn-close-summary').onclick = () => { clearAutoRedirect(); document.getElementById('summary-modal').classList.add('hidden'); };
-            document.getElementById('btn-reset-match').onclick = () => { players.forEach(p => { p.budget = initialBudget; p.lineup = {}; }); currentSlotIndex = 0; buildMatchQueues(); renderAll(); };
-            document.getElementById('btn-open-setup').onclick = () => { updateUrlCounterLabel(); document.getElementById('setup-modal').classList.remove('hidden'); document.getElementById('setup-modal').classList.add('flex'); };
-            document.getElementById('btn-cancel-setup').onclick = () => document.getElementById('setup-modal').classList.add('hidden');
-            document.getElementById('btn-save-urls-only').onclick = () => { initialBudget = Number(document.getElementById('input-budget-select').value) || 2000; document.getElementById('setup-modal').classList.add('hidden'); renderAll(); };
+            document.getElementById('btn-reset-match').onclick = async () => {
+                if (!matchMeta.isHost && matchMeta.isOnline) return;
+                clearAutoRedirect(); stopBotLoop();
+                players.forEach(p => { p.budget = initialBudget; p.lineup = {}; });
+                currentSlotIndex = 0; activeLot = null; lastReveal = null; logEntries = [];
+                matchSeed = Date.now() % 1000000; buildMatchQueues(matchSeed);
+                document.getElementById('summary-modal').classList.add('hidden');
+                await commitMatchState('🔄 Nueva partida Leyendas iniciada.');
+                renderAll();
+            };
+            document.getElementById('btn-open-setup').onclick = () => {
+                renderUrlEditorList();
+                document.getElementById('setup-modal').classList.remove('hidden');
+                document.getElementById('setup-modal').classList.add('flex');
+            };
+            document.getElementById('btn-close-setup').onclick = document.getElementById('btn-cancel-setup').onclick = () => document.getElementById('setup-modal').classList.add('hidden');
+            document.getElementById('select-url-pool-filter').onchange = renderUrlEditorList;
+            document.getElementById('input-url-search').oninput = renderUrlEditorList;
+            document.getElementById('btn-clear-all-urls').onclick = () => { customPlayerUrls = {}; saveUrlsToStorage(); renderUrlEditorList(); };
+            document.getElementById('btn-save-urls-only').onclick = async () => {
+                initialBudget = Number(document.getElementById('input-budget-select').value) || 2000;
+                document.getElementById('setup-modal').classList.add('hidden');
+                if (matchMeta.isHost) await commitMatchState();
+                renderAll();
+            };
+
+            await initFirebaseSync();
         });
     </script>
 </body>

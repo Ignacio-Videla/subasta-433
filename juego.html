@@ -9,218 +9,110 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
+        * { box-sizing: border-box; }
         html, body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             overflow-x: hidden;
             background-color: #020617;
             color: #f8fafc;
         }
-
         .pitch-turf {
-            background:
-                repeating-linear-gradient(
-                    to bottom,
-                    rgba(22, 101, 52, 0.92) 0%,
-                    rgba(22, 101, 52, 0.92) 10%,
-                    rgba(21, 128, 61, 0.92) 10%,
-                    rgba(21, 128, 61, 0.92) 20%
-                );
+            background: repeating-linear-gradient(to bottom, rgba(22, 101, 52, 0.92) 0%, rgba(22, 101, 52, 0.92) 10%, rgba(21, 128, 61, 0.92) 10%, rgba(21, 128, 61, 0.92) 20%);
             box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
         }
-
-        .pitch-line {
-            border-color: rgba(255, 255, 255, 0.34);
-        }
-
+        .pitch-line { border-color: rgba(255, 255, 255, 0.34); }
         .jugador-silueta {
-            filter:
-                brightness(0)
-                contrast(1.2)
-                drop-shadow(0 0 10px rgba(250, 204, 21, 0.22))
-                drop-shadow(0 10px 18px rgba(0, 0, 0, 0.85));
-            object-fit: contain;
-            object-position: bottom center;
-            transform: scale(1.06);
-            user-select: none;
-            -webkit-user-drag: none;
+            filter: brightness(0) contrast(1.2) drop-shadow(0 0 10px rgba(250, 204, 21, 0.22)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.85));
+            object-fit: contain; object-position: bottom center; transform: scale(1.06);
+            user-select: none; -webkit-user-drag: none;
         }
-
-        .player-cutout-img {
-            object-fit: contain;
-            object-position: bottom center;
-            user-select: none;
-            -webkit-user-drag: none;
-        }
-
+        .player-cutout-img { object-fit: contain; object-position: bottom center; user-select: none; -webkit-user-drag: none; }
         .mystery-cutout {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            border-radius: 1rem;
+            position: relative; width: 100%; height: 100%; border-radius: 1rem;
             background: radial-gradient(circle at 50% 28%, rgba(250, 204, 21, 0.16), rgba(15, 23, 42, 0.96) 72%);
             border: 1px solid rgba(148, 163, 184, 0.28);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden;
         }
-
         .mystery-head {
-            width: 34%;
-            aspect-ratio: 1 / 1;
-            border-radius: 9999px;
+            width: 34%; aspect-ratio: 1 / 1; border-radius: 9999px;
             background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
-            border: 2px solid rgba(250, 204, 21, 0.35);
-            margin-bottom: 4%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            color: #facc15;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            border: 2px solid rgba(250, 204, 21, 0.35); margin-bottom: 4%;
+            display: flex; align-items: center; justify-content: center; font-weight: 900; color: #facc15;
         }
-
         .mystery-shoulders {
-            width: 74%;
-            height: 44%;
-            border-top-left-radius: 9999px;
-            border-top-right-radius: 9999px;
+            width: 74%; height: 44%; border-top-left-radius: 9999px; border-top-right-radius: 9999px;
             background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
             border-top: 2px solid rgba(148, 163, 184, 0.4);
-            border-left: 2px solid rgba(148, 163, 184, 0.22);
-            border-right: 2px solid rgba(148, 163, 184, 0.22);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding-top: 4px;
+            display: flex; align-items: center; justify-content: center; padding-top: 4px;
         }
-
         .revealed-card {
             background: linear-gradient(145deg, rgba(16, 185, 129, 0.22) 0%, rgba(15, 23, 42, 0.96) 55%, rgba(234, 179, 8, 0.16) 100%);
             border: 1.5px solid rgba(52, 211, 153, 0.65);
-            box-shadow: 0 12px 28px -6px rgba(16, 185, 129, 0.28);
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
-    <!-- Barra Superior -->
     <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-lg shrink-0">
-                    4-3-3
-                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-lg shrink-0">4-3-3</div>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h1 id="header-match-title" class="text-sm sm:text-lg font-black tracking-tight text-white truncate">
-                            Subasta Táctica 4-3-3
-                        </h1>
-                        <span id="header-mode-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-black uppercase">
-                            Actual
-                        </span>
-                        <span id="header-room-badge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-mono font-bold">
-                            LOCAL
-                        </span>
+                        <h1 id="header-match-title" class="text-sm sm:text-lg font-black tracking-tight text-white truncate">Subasta Táctica 4-3-3</h1>
+                        <span id="header-mode-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-black uppercase">Actual</span>
+                        <span id="header-room-badge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-mono font-bold">LOCAL</span>
+                        <span id="header-sync-badge" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[10px] font-bold">Sync...</span>
                     </div>
-                    <p id="header-progress-pill" class="text-[11px] sm:text-xs text-emerald-400 font-semibold truncate">
-                        Posición 1/11 • PO • Lote 1/2
-                    </p>
+                    <p id="header-progress-pill" class="text-[11px] sm:text-xs text-emerald-400 font-semibold truncate">Posición 1/11 • PO • Lote 1/2</p>
                 </div>
             </div>
-
             <div class="flex flex-wrap items-center gap-2">
-                <a href="index.html"
-                    class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition">
-                    ← Lobby
-                </a>
-                <button type="button" id="btn-open-auction-top"
-                    class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 text-xs sm:text-sm font-black shadow-md transition cursor-pointer">
-                    Iniciar Subasta
-                </button>
-                <button type="button" id="btn-open-setup"
-                    class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs sm:text-sm font-bold transition cursor-pointer">
-                    URLs / Ajustes
-                </button>
-                <button type="button" id="btn-reset-match"
-                    class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-800/70 text-rose-200 text-xs sm:text-sm font-bold transition cursor-pointer">
-                    Nueva Partida
-                </button>
+                <a href="index.html" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition">← Lobby</a>
+                <button type="button" id="btn-open-auction-top" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black shadow-md transition cursor-pointer">Iniciar Subasta</button>
+                <button type="button" id="btn-open-setup" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs sm:text-sm font-bold transition cursor-pointer">URLs / Ajustes</button>
+                <button type="button" id="btn-reset-match" class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-800/70 text-rose-200 text-xs sm:text-sm font-bold transition cursor-pointer">Nueva Partida</button>
             </div>
         </div>
     </header>
 
-    <!-- Selector dinámico de Canchas -->
     <section class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4">
         <div id="players-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
     </section>
 
-    <!-- Cuerpo Principal -->
     <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-        <!-- Columna Izquierda: Cancha 4-3-3 -->
         <section class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-3 sm:p-5 shadow-2xl">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
                 <div>
-                    <h2 id="pitch-owner-title" class="text-base sm:text-lg font-black text-white">
-                        Cancha de Jugador 1 (4-3-3)
-                    </h2>
-                    <p id="pitch-status-hint" class="text-xs text-slate-400">
-                        Haz clic en una posición para abrir la subasta o pulsa "Iniciar Subasta".
-                    </p>
+                    <h2 id="pitch-owner-title" class="text-base sm:text-lg font-black text-white">Cancha de Jugador 1 (4-3-3)</h2>
+                    <p id="pitch-status-hint" class="text-xs text-slate-400">Haz clic en una posición para abrir la subasta o pulsa "Iniciar Subasta".</p>
                 </div>
-                <button type="button" id="btn-open-auction-pitch"
-                    class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow transition cursor-pointer">
-                    Ir a Subasta
-                </button>
+                <button type="button" id="btn-open-auction-pitch" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow transition cursor-pointer">Ir a Subasta</button>
             </div>
-
             <div class="relative w-full aspect-[3/4] sm:aspect-[4/4.3] max-h-[690px] rounded-2xl pitch-turf border-2 pitch-line overflow-hidden select-none">
                 <div class="absolute inset-x-0 top-1/2 border-t pitch-line pointer-events-none"></div>
                 <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 sm:w-32 sm:h-32 rounded-full border pitch-line pointer-events-none"></div>
-                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white/60 pointer-events-none"></div>
-
                 <div class="absolute left-1/2 top-0 -translate-x-1/2 w-[56%] h-[16%] border-x border-b pitch-line pointer-events-none"></div>
-                <div class="absolute left-1/2 top-0 -translate-x-1/2 w-[28%] h-[7%] border-x border-b pitch-line pointer-events-none"></div>
-
                 <div class="absolute left-1/2 bottom-0 -translate-x-1/2 w-[56%] h-[16%] border-x border-t pitch-line pointer-events-none"></div>
-                <div class="absolute left-1/2 bottom-0 -translate-x-1/2 w-[28%] h-[7%] border-x border-t pitch-line pointer-events-none"></div>
-
                 <div id="pitch-slots-layer" class="relative z-10 w-full h-full"></div>
             </div>
         </section>
 
-        <!-- Columna Derecha: Progreso y Plantilla -->
         <aside class="lg:col-span-4 space-y-4">
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-black uppercase tracking-wider text-amber-400">Turno de Subasta</span>
-                    <span id="sidebar-slot-counter" class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">
-                        1 / 11
-                    </span>
+                    <span id="sidebar-slot-counter" class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">1 / 11</span>
                 </div>
                 <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800">
                     <div class="flex items-center justify-between gap-2">
                         <span id="sidebar-current-pos-name" class="text-sm sm:text-base font-black text-white">Arquero (PO)</span>
-                        <span id="sidebar-base-price" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-black">
-                            Base $10M
-                        </span>
+                        <span id="sidebar-base-price" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-black">Base $10M</span>
                     </div>
-                    <p id="sidebar-pool-info" class="text-xs text-slate-400 mt-1">
-                        Candidatos únicos disponibles sin repetición.
-                    </p>
+                    <p id="sidebar-pool-info" class="text-xs text-slate-400 mt-1">Candidatos sincronizados en vivo.</p>
                 </div>
-                <button type="button" id="btn-open-auction-sidebar"
-                    class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black shadow transition cursor-pointer">
-                    Abrir Sala de Subasta
-                </button>
+                <button type="button" id="btn-open-auction-sidebar" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black shadow transition cursor-pointer">Abrir Sala de Subasta</button>
             </div>
-
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5 shadow-xl">
                 <div class="flex items-center justify-between">
                     <h3 id="sidebar-roster-title" class="text-sm font-black text-white">Plantilla • Jugador 1</h3>
@@ -231,142 +123,81 @@
         </aside>
     </main>
 
-    <!-- Modal de Subasta en Vivo -->
+    <!-- Modal Subasta -->
     <div id="auction-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
         <div class="w-full max-w-5xl bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden my-auto">
-
-            <!-- Cabecera -->
             <div class="px-4 sm:px-6 py-3.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <span id="auc-pos-badge" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shrink-0">
-                        PO
-                    </span>
+                    <span id="auc-pos-badge" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shrink-0">PO</span>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <h3 id="auc-pos-title" class="text-sm sm:text-lg font-black text-white truncate">Arquero (PO)</h3>
-                            <span id="auc-lot-badge" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-extrabold">
-                                Lote 1/2
-                            </span>
-                            <span id="auc-candidate-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">
-                                Candidato #1
-                            </span>
+                            <span id="auc-lot-badge" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-extrabold">Lote 1/2</span>
+                            <span id="auc-candidate-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">Candidato #1</span>
                         </div>
-                        <p id="auc-subtitle" class="text-[11px] sm:text-xs text-slate-400 truncate">
-                            Si todos pasan, el último que pujó se lleva automáticamente al jugador secreto
-                        </p>
+                        <p id="auc-subtitle" class="text-[11px] sm:text-xs text-slate-400 truncate">Todos ven el mismo jugador y las pujas en tiempo real</p>
                     </div>
                 </div>
-
                 <div class="flex items-center gap-2 shrink-0">
-                    <span id="auc-eligible-pill" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">
-                        2 habilitados
-                    </span>
-                    <button type="button" id="btn-close-auction-modal"
-                        class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition cursor-pointer">
-                        Minimizar
-                    </button>
+                    <span id="auc-eligible-pill" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">2 habilitados</span>
+                    <button type="button" id="btn-close-auction-modal" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Minimizar</button>
                 </div>
             </div>
-
-            <!-- Cuerpo -->
             <div class="p-4 sm:p-6 space-y-4">
                 <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
                     <div class="flex items-center gap-2 text-xs font-bold text-emerald-300">
                         <span id="auc-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-                        <span id="auc-status-text">Subasta autónoma activa — Bots compitiendo en vivo</span>
+                        <span id="auc-status-text">Subasta sincronizada activa</span>
                     </div>
-
                     <div id="auc-action-controls" class="flex flex-wrap items-center gap-2">
-                        <button type="button" id="btn-toggle-auto-bots"
-                            class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs font-black transition cursor-pointer">
-                            Pausar Bots
-                        </button>
-                        <button type="button" id="btn-skip-player"
-                            class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-black transition cursor-pointer">
-                            Saltear jugador
-                        </button>
-                        <button type="button" id="btn-basta-close"
-                            class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow transition cursor-pointer">
-                            Basta / Adjudicar
-                        </button>
+                        <button type="button" id="btn-toggle-auto-bots" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs font-black cursor-pointer">Pausar Bots</button>
+                        <button type="button" id="btn-skip-player" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-black cursor-pointer">Saltear jugador</button>
+                        <button type="button" id="btn-basta-close" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow cursor-pointer">Basta / Adjudicar</button>
                     </div>
                 </div>
-
-                <!-- Control para Modificar Precio Inicial -->
                 <div id="auc-base-price-editor" class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-black uppercase tracking-wider text-amber-300">
-                                Modificar Precio Inicial
-                            </span>
-                            <span id="auc-base-lock-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold">
-                                Editable antes de pujar
-                            </span>
+                            <span class="text-xs font-black uppercase tracking-wider text-amber-300">Modificar Precio Inicial</span>
+                            <span id="auc-base-lock-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold">Editable antes de pujar</span>
                         </div>
-                        <span id="auc-base-editor-feedback" class="text-[11px] font-semibold text-slate-400">
-                            Ajusta la base de esta silueta en $M
-                        </span>
+                        <span id="auc-base-editor-feedback" class="text-[11px] font-semibold text-slate-400">Ajusta la base en $M</span>
                     </div>
-
                     <div id="auc-base-editor-controls" class="flex flex-wrap items-center gap-2">
-                        <button type="button" data-base-delta="-10" class="base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-100 transition cursor-pointer">-$10M</button>
-                        <button type="button" data-base-delta="-5" class="base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-100 transition cursor-pointer">-$5M</button>
-                        <button type="button" data-base-delta="5" class="base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-100 transition cursor-pointer">+$5M</button>
-                        <button type="button" data-base-delta="10" class="base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-100 transition cursor-pointer">+$10M</button>
-                        <button type="button" data-base-delta="25" class="base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-100 transition cursor-pointer">+$25M</button>
-
+                        <button type="button" data-base-delta="-10" class="base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-100 cursor-pointer">-$10M</button>
+                        <button type="button" data-base-delta="-5" class="base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-100 cursor-pointer">-$5M</button>
+                        <button type="button" data-base-delta="5" class="base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-100 cursor-pointer">+$5M</button>
+                        <button type="button" data-base-delta="10" class="base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-100 cursor-pointer">+$10M</button>
+                        <button type="button" data-base-delta="25" class="base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-100 cursor-pointer">+$25M</button>
                         <div class="flex items-center gap-1.5 flex-1 min-w-[170px]">
-                            <input type="number" id="input-custom-base-price" min="1" step="1" placeholder="Nuevo precio ($M)"
-                                class="flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white outline-none">
-                            <button type="button" id="btn-apply-custom-base"
-                                class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition cursor-pointer shrink-0">
-                                Aplicar precio
-                            </button>
+                            <input type="number" id="input-custom-base-price" min="1" step="1" placeholder="Nuevo precio ($M)" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white outline-none">
+                            <button type="button" id="btn-apply-custom-base" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer shrink-0">Aplicar precio</button>
                         </div>
                     </div>
                 </div>
-
-                <!-- Tarjeta Visual + Oferta Actual -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-slate-950/90 border border-slate-800 rounded-2xl p-4 items-center">
                     <div class="sm:col-span-5 flex flex-col items-center gap-2">
                         <div id="auc-visual-card" class="w-full max-w-[320px] h-72 sm:h-80 rounded-2xl p-3 flex flex-col justify-between relative bg-slate-900 border border-slate-700"></div>
-                        <button type="button" id="btn-quick-edit-candidate-url"
-                            class="text-[11px] font-bold text-slate-300 hover:text-amber-300 underline cursor-pointer">
-                            Editar URL de este jugador
-                        </button>
+                        <button type="button" id="btn-quick-edit-candidate-url" class="text-[11px] font-bold text-slate-300 hover:text-amber-300 underline cursor-pointer">Editar URL de este jugador</button>
                     </div>
-
                     <div class="sm:col-span-7 space-y-3">
                         <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <span id="auc-price-label" class="block text-[10px] uppercase tracking-wider text-emerald-400 font-extrabold">
-                                    Precio Inicial
-                                </span>
+                                <span id="auc-price-label" class="block text-[10px] uppercase tracking-wider text-emerald-400 font-extrabold">Precio Inicial</span>
                                 <span id="auc-current-amount" class="text-3xl font-black text-white">$10M</span>
                             </div>
                             <div class="text-right">
-                                <span id="auc-leader-chip" class="inline-block px-3 py-1 rounded-lg text-xs font-black bg-slate-800 text-slate-300">
-                                    Sin ofertas aún
-                                </span>
-                                <span id="auc-base-hint" class="block text-[11px] text-slate-400 mt-1">
-                                    Base de esta silueta: $10M
-                                </span>
+                                <span id="auc-leader-chip" class="inline-block px-3 py-1 rounded-lg text-xs font-black bg-slate-800 text-slate-300">Sin ofertas aún</span>
+                                <span id="auc-base-hint" class="block text-[11px] text-slate-400 mt-1">Base de esta silueta: $10M</span>
                             </div>
                         </div>
-
                         <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-2.5">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                                Registro de la subasta
-                            </span>
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Registro de la subasta</span>
                             <div id="auc-log-feed" class="text-xs space-y-1 max-h-40 overflow-y-auto pr-1"></div>
                         </div>
                     </div>
                 </div>
-
-                <!-- Paneles de Puja de todos los participantes -->
                 <div id="auc-bidders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[340px] overflow-y-auto pr-1"></div>
-
-                <!-- Panel de Revelación -->
                 <div id="auc-reveal-panel" class="hidden p-4 sm:p-5 rounded-2xl border space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="space-y-1">
@@ -374,1756 +205,738 @@
                             <h4 id="auc-reveal-headline" class="text-lg sm:text-xl font-black text-white"></h4>
                             <p id="auc-reveal-subtext" class="text-xs sm:text-sm text-slate-200"></p>
                         </div>
-                        <button type="button" id="btn-next-silhouette"
-                            class="px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg shrink-0 transition cursor-pointer">
-                            Siguiente silueta →
-                        </button>
+                        <button type="button" id="btn-next-silhouette" class="px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg shrink-0 cursor-pointer">Siguiente silueta →</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Modal de Configuración de URLs y Presupuesto -->
+    <!-- Modal Setup URLs -->
     <div id="setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
         <div class="w-full max-w-3xl bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden my-auto">
             <div class="px-5 py-4 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
                 <h3 class="text-base sm:text-lg font-black text-white">Configurar URLs de Imágenes y Presupuesto</h3>
-                <button type="button" id="btn-close-setup" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">
-                    ✕
-                </button>
+                <button type="button" id="btn-close-setup" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
             </div>
-
             <div class="p-5 space-y-5 max-h-[82vh] overflow-y-auto">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="input-budget-select" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-                            Presupuesto inicial (para nueva partida)
-                        </label>
-                        <select id="input-budget-select"
-                            class="w-full bg-slate-950 border border-slate-700 focus:border-yellow-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none">
-                            <option value="800">$800M</option>
-                            <option value="1000" selected>$1,000M</option>
-                            <option value="1500">$1,500M</option>
+                        <label for="input-budget-select" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Presupuesto inicial</label>
+                        <select id="input-budget-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none">
+                            <option value="800">$800M</option><option value="1000" selected>$1,000M</option><option value="1500">$1,500M</option>
                         </select>
                     </div>
-                    <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-slate-300 flex items-center">
-                        Los nombres, modo y bots se configuran desde <a href="index.html" class="text-emerald-400 underline font-bold mx-1">index.html</a>.
-                    </div>
+                    <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-slate-300 flex items-center">Sincronizado con Firebase Realtime Database.</div>
                 </div>
-
-                <!-- Gestor de URLs -->
                 <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h4 class="text-sm font-black text-white">URLs de Imágenes (PNG / WebP)</h4>
-                            <p id="url-counter-label" class="text-xs text-slate-400">0 URLs cargadas • Se guardan automáticamente en este navegador</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" id="btn-export-urls"
-                                class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
-                                Copiar JSON
-                            </button>
-                            <button type="button" id="btn-toggle-import-json"
-                                class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
-                                Pegar JSON
-                            </button>
-                            <button type="button" id="btn-clear-all-urls"
-                                class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-800/70 text-xs font-bold text-rose-200 cursor-pointer">
-                                Limpiar URLs
-                            </button>
+                        <p id="url-counter-label" class="text-xs text-slate-400">0 URLs cargadas</p>
+                        <div class="flex gap-2">
+                            <button type="button" id="btn-export-urls" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold cursor-pointer">Copiar JSON</button>
+                            <button type="button" id="btn-toggle-import-json" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold cursor-pointer">Pegar JSON</button>
+                            <button type="button" id="btn-clear-all-urls" class="px-3 py-1.5 rounded-xl bg-rose-950/70 text-rose-200 text-xs font-bold cursor-pointer">Limpiar URLs</button>
                         </div>
                     </div>
-
                     <div id="import-json-panel" class="hidden space-y-2 p-3 rounded-xl bg-slate-900 border border-slate-700">
-                        <textarea id="textarea-import-urls-json" rows="3" placeholder='{"po-1":"https://.../alisson.png","dc-1":"https://.../haaland.png"}'
-                            class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-mono text-slate-200 outline-none"></textarea>
-                        <div class="flex justify-end gap-2">
-                            <button type="button" id="btn-apply-import-json"
-                                class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">
-                                Aplicar JSON
-                            </button>
-                        </div>
+                        <textarea id="textarea-import-urls-json" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-mono text-slate-200"></textarea>
+                        <div class="flex justify-end"><button type="button" id="btn-apply-import-json" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer">Aplicar JSON</button></div>
                     </div>
-
                     <div class="flex flex-wrap gap-2">
-                        <select id="select-url-pool-filter"
-                            class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
-                            <option value="ALL">Todas las posiciones</option>
-                            <option value="PO">PO</option>
-                            <option value="DFI">DFI</option>
-                            <option value="DFC">DFC</option>
-                            <option value="DFD">DFD</option>
-                            <option value="MCD">MCD</option>
-                            <option value="MC">MC</option>
-                            <option value="EI">EI</option>
-                            <option value="DC">DC</option>
-                            <option value="ED">ED</option>
+                        <select id="select-url-pool-filter" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                            <option value="ALL">Todas</option><option value="PO">PO</option><option value="DFI">DFI</option><option value="DFC">DFC</option><option value="DFD">DFD</option><option value="MCD">MCD</option><option value="MC">MC</option><option value="EI">EI</option><option value="DC">DC</option><option value="ED">ED</option>
                         </select>
-                        <input type="text" id="input-url-search" placeholder="Buscar futbolista por nombre o ID..."
-                            class="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                        <input type="text" id="input-url-search" placeholder="Buscar futbolista..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
                     </div>
-
                     <div id="player-url-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
                 </div>
-
-                <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
-                    <button type="button" id="btn-cancel-setup"
-                        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition cursor-pointer">
-                        Cerrar
-                    </button>
-                    <button type="button" id="btn-save-urls-only"
-                        class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer">
-                        Guardar cambios
-                    </button>
+                <div class="flex justify-end gap-2">
+                    <button type="button" id="btn-cancel-setup" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs sm:text-sm font-bold cursor-pointer">Cerrar</button>
+                    <button type="button" id="btn-save-urls-only" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs sm:text-sm font-black cursor-pointer">Guardar cambios</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Modal de Resumen Final -->
+    <!-- Modal Resumen -->
     <div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="w-full max-w-5xl bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden my-auto">
             <div class="px-5 py-4 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
                 <h3 class="text-base sm:text-lg font-black text-white">Plantillas Completas — 4-3-3</h3>
-                <button type="button" id="btn-close-summary" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">
-                    ✕
-                </button>
+                <button type="button" id="btn-close-summary" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
             </div>
             <div id="summary-content" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 max-h-[70vh] overflow-y-auto"></div>
             <div class="px-5 py-3.5 bg-slate-950/70 border-t border-slate-800 flex flex-wrap justify-end gap-2">
-                <a href="index.html"
-                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition">
-                    Volver al Lobby
-                </a>
-                <button type="button" id="btn-summary-new-match"
-                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
-                    Jugar Nueva Partida
-                </button>
-                <button type="button" id="btn-start-tournament"
-                    class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg transition cursor-pointer">
-                    Empezar Torneo de Penales →
-                </button>
+                <a href="index.html" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs sm:text-sm font-bold">Volver al Lobby</a>
+                <button type="button" id="btn-summary-new-match" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-xs sm:text-sm font-bold cursor-pointer">Jugar Nueva Partida</button>
+                <button type="button" id="btn-start-tournament" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs sm:text-sm font-black cursor-pointer">Empezar Torneo de Penales →</button>
             </div>
         </div>
     </div>
 
     <script>
+        const FIREBASE_DB_URL = 'https://subasta-433-online-default-rtdb.firebaseio.com';
         const STORAGE_URLS_KEY = 'subasta_433_player_urls_v1';
         const LOBBY_STORAGE_KEY = 'subasta_433_lobby_config_v1';
         const TOURNAMENT_SEED_KEY = 'subasta_433_tournament_seed_v1';
         const VARIED_BASE_PRICES = [10, 15, 20, 25, 35, 50, 75, 100];
 
         const TACTICAL_SLOTS = [
-            { id: 'PO',    code: 'PO',  name: 'Arquero',             poolKey: 'PO',  x: 50, y: 90 },
-            { id: 'DFI',   code: 'DFI', name: 'Lateral Izquierdo',   poolKey: 'DFI', x: 16, y: 73 },
-            { id: 'DFC_1', code: 'DFC', name: 'Defensor Central 1',  poolKey: 'DFC', x: 38, y: 76 },
-            { id: 'DFC_2', code: 'DFC', name: 'Defensor Central 2',  poolKey: 'DFC', x: 62, y: 76 },
-            { id: 'DFD',   code: 'DFD', name: 'Lateral Derecho',     poolKey: 'DFD', x: 84, y: 73 },
-            { id: 'MCD',   code: 'MCD', name: 'Mediocentro Def.',     poolKey: 'MCD', x: 50, y: 57 },
-            { id: 'MC_1',  code: 'MC',  name: 'Interior Izquierdo',  poolKey: 'MC',  x: 28, y: 46 },
-            { id: 'MC_2',  code: 'MC',  name: 'Interior Derecho',    poolKey: 'MC',  x: 72, y: 46 },
-            { id: 'EI',    code: 'EI',  name: 'Extremo Izquierdo',   poolKey: 'EI',  x: 18, y: 23 },
-            { id: 'DC',    code: 'DC',  name: 'Delantero Centro',    poolKey: 'DC',  x: 50, y: 15 },
-            { id: 'ED',    code: 'ED',  name: 'Extremo Derecho',     poolKey: 'ED',  x: 82, y: 23 }
+            { id: 'PO', code: 'PO', name: 'Arquero', poolKey: 'PO', x: 50, y: 90 },
+            { id: 'DFI', code: 'DFI', name: 'Lateral Izquierdo', poolKey: 'DFI', x: 16, y: 73 },
+            { id: 'DFC_1', code: 'DFC', name: 'Defensor Central 1', poolKey: 'DFC', x: 38, y: 76 },
+            { id: 'DFC_2', code: 'DFC', name: 'Defensor Central 2', poolKey: 'DFC', x: 62, y: 76 },
+            { id: 'DFD', code: 'DFD', name: 'Lateral Derecho', poolKey: 'DFD', x: 84, y: 73 },
+            { id: 'MCD', code: 'MCD', name: 'Mediocentro Def.', poolKey: 'MCD', x: 50, y: 57 },
+            { id: 'MC_1', code: 'MC', name: 'Interior Izquierdo', poolKey: 'MC', x: 28, y: 46 },
+            { id: 'MC_2', code: 'MC', name: 'Interior Derecho', poolKey: 'MC', x: 72, y: 46 },
+            { id: 'EI', code: 'EI', name: 'Extremo Izquierdo', poolKey: 'EI', x: 18, y: 23 },
+            { id: 'DC', code: 'DC', name: 'Delantero Centro', poolKey: 'DC', x: 50, y: 15 },
+            { id: 'ED', code: 'ED', name: 'Extremo Derecho', poolKey: 'ED', x: 82, y: 23 }
         ];
 
         const PLAYER_POOLS = {
             PO: [
-                { id: 'po-1',  name: 'Alisson Becker',       club: 'Liverpool',         country: 'Brasil',         imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50578078.png?v=190945' },
-                { id: 'po-2',  name: 'Thibaut Courtois',     club: 'Real Madrid',       country: 'Bélgica',        imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fifa23/faces/67300983.png' },
-                { id: 'po-3',  name: 'Emiliano Martínez',    club: 'Chelsea',           country: 'Argentina',      imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc24/faces/50534459.png' },
-                { id: 'po-4',  name: 'Gianluigi Donnarumma', club: 'Manchester City',   country: 'Italia',         imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/100893917.png' },
-                { id: 'po-5',  name: 'Mike Maignan',         club: 'AC Milan',          country: 'Francia',        imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/100878994.png' },
-                { id: 'po-6',  name: 'Joan Garcia',          club: 'FC Barcelona',      country: 'España',         imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/84145612.png' },
-                { id: 'po-7',  name: 'Ederson Moraes',       club: 'Manchester City',   country: 'Brasil',         imageUrl: '' },
-                { id: 'po-8',  name: 'Gregor Kobel',         club: 'Borussia Dortmund', country: 'Suiza',          imageUrl: '' },
-                { id: 'po-9',  name: 'Unai Simón',           club: 'Athletic Club',     country: 'España',         imageUrl: '' },
-                { id: 'po-10', name: 'Diogo Costa',          club: 'FC Porto',          country: 'Portugal',       imageUrl: '' }
+                { id: 'po-1', name: 'Alisson Becker', club: 'Liverpool', country: 'Brasil', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50578078.png?v=190945' },
+                { id: 'po-2', name: 'Thibaut Courtois', club: 'Real Madrid', country: 'Bélgica', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fifa23/faces/67300983.png' },
+                { id: 'po-3', name: 'Emiliano Martínez', club: 'Chelsea', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc24/faces/50534459.png' },
+                { id: 'po-4', name: 'Gianluigi Donnarumma', club: 'Manchester City', country: 'Italia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/100893917.png' },
+                { id: 'po-5', name: 'Mike Maignan', club: 'AC Milan', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/100878994.png' },
+                { id: 'po-6', name: 'Joan Garcia', club: 'FC Barcelona', country: 'España', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/84145612.png' },
+                { id: 'po-7', name: 'Ederson Moraes', club: 'Manchester City', country: 'Brasil', imageUrl: '' },
+                { id: 'po-8', name: 'Gregor Kobel', club: 'Borussia Dortmund', country: 'Suiza', imageUrl: '' }
             ],
             DFI: [
-                { id: 'dfi-1', name: 'Theo Hernández',       club: 'AC Milan',          country: 'Francia',        imageUrl: '' },
-                { id: 'dfi-2', name: 'Alphonso Davies',      club: 'Bayern Múnich',     country: 'Canadá',         imageUrl: '' },
-                { id: 'dfi-3', name: 'Joško Gvardiol',       club: 'Manchester City',   country: 'Croacia',        imageUrl: '' },
-                { id: 'dfi-4', name: 'Alejandro Grimaldo',   club: 'Bayer Leverkusen',  country: 'España',         imageUrl: '' },
-                { id: 'dfi-5', name: 'Andrew Robertson',     club: 'Liverpool',         country: 'Escocia',        imageUrl: '' },
-                { id: 'dfi-6', name: 'Nuno Mendes',          club: 'PSG',               country: 'Portugal',       imageUrl: '' },
-                { id: 'dfi-7', name: 'Federico Dimarco',     club: 'Inter Milán',       country: 'Italia',         imageUrl: '' },
-                { id: 'dfi-8', name: 'Destiny Udogie',       club: 'Tottenham',         country: 'Italia',         imageUrl: '' },
-                { id: 'dfi-9', name: 'Marc Cucurella',       club: 'Chelsea',           country: 'España',         imageUrl: '' }
+                { id: 'dfi-1', name: 'Theo Hernández', club: 'AC Milan', country: 'Francia', imageUrl: '' },
+                { id: 'dfi-2', name: 'Alphonso Davies', club: 'Bayern Múnich', country: 'Canadá', imageUrl: '' },
+                { id: 'dfi-3', name: 'Joško Gvardiol', club: 'Manchester City', country: 'Croacia', imageUrl: '' },
+                { id: 'dfi-4', name: 'Alejandro Grimaldo', club: 'Bayer Leverkusen', country: 'España', imageUrl: '' },
+                { id: 'dfi-5', name: 'Andrew Robertson', club: 'Liverpool', country: 'Escocia', imageUrl: '' },
+                { id: 'dfi-6', name: 'Nuno Mendes', club: 'PSG', country: 'Portugal', imageUrl: '' }
             ],
             DFC: [
-                { id: 'dfc-1',  name: 'Virgil van Dijk',     club: 'Liverpool',         country: 'Países Bajos',   imageUrl: '' },
-                { id: 'dfc-2',  name: 'William Saliba',      club: 'Arsenal',           country: 'Francia',        imageUrl: '' },
-                { id: 'dfc-3',  name: 'Rúben Dias',          club: 'Manchester City',   country: 'Portugal',       imageUrl: '' },
-                { id: 'dfc-4',  name: 'Antonio Rüdiger',     club: 'Real Madrid',       country: 'Alemania',       imageUrl: '' },
-                { id: 'dfc-5',  name: 'Cristian Romero',     club: 'Tottenham',         country: 'Argentina',      imageUrl: '' },
-                { id: 'dfc-6',  name: 'Ronald Araújo',       club: 'FC Barcelona',      country: 'Uruguay',        imageUrl: '' },
-                { id: 'dfc-7',  name: 'Alessandro Bastoni',  club: 'Inter Milán',       country: 'Italia',         imageUrl: '' },
-                { id: 'dfc-8',  name: 'Marquinhos',          club: 'PSG',               country: 'Brasil',         imageUrl: '' },
-                { id: 'dfc-9',  name: 'Gabriel Magalhães',   club: 'Arsenal',           country: 'Brasil',         imageUrl: '' },
-                { id: 'dfc-10', name: 'Lisandro Martínez',   club: 'Manchester Utd',    country: 'Argentina',      imageUrl: '' },
-                { id: 'dfc-11', name: 'Dayot Upamecano',     club: 'Bayern Múnich',     country: 'Francia',        imageUrl: '' },
-                { id: 'dfc-12', name: 'Nico Schlotterbeck',  club: 'Borussia Dortmund', country: 'Alemania',       imageUrl: '' }
+                { id: 'dfc-1', name: 'Virgil van Dijk', club: 'Liverpool', country: 'Países Bajos', imageUrl: '' },
+                { id: 'dfc-2', name: 'William Saliba', club: 'Arsenal', country: 'Francia', imageUrl: '' },
+                { id: 'dfc-3', name: 'Rúben Dias', club: 'Manchester City', country: 'Portugal', imageUrl: '' },
+                { id: 'dfc-4', name: 'Antonio Rüdiger', club: 'Real Madrid', country: 'Alemania', imageUrl: '' },
+                { id: 'dfc-5', name: 'Cristian Romero', club: 'Tottenham', country: 'Argentina', imageUrl: '' },
+                { id: 'dfc-6', name: 'Ronald Araújo', club: 'FC Barcelona', country: 'Uruguay', imageUrl: '' },
+                { id: 'dfc-7', name: 'Alessandro Bastoni', club: 'Inter Milán', country: 'Italia', imageUrl: '' },
+                { id: 'dfc-8', name: 'Marquinhos', club: 'PSG', country: 'Brasil', imageUrl: '' }
             ],
             DFD: [
-                { id: 'dfd-1', name: 'Achraf Hakimi',           club: 'PSG',               country: 'Marruecos',    imageUrl: '' },
-                { id: 'dfd-2', name: 'Trent Alexander-Arnold',  club: 'Liverpool',         country: 'Inglaterra',   imageUrl: '' },
-                { id: 'dfd-3', name: 'Dani Carvajal',           club: 'Real Madrid',       country: 'España',       imageUrl: '' },
-                { id: 'dfd-4', name: 'Kyle Walker',             club: 'Manchester City',   country: 'Inglaterra',   imageUrl: '' },
-                { id: 'dfd-5', name: 'Jeremie Frimpong',        club: 'Bayer Leverkusen',  country: 'Países Bajos', imageUrl: '' },
-                { id: 'dfd-6', name: 'Pedro Porro',             club: 'Tottenham',         country: 'España',       imageUrl: '' },
-                { id: 'dfd-7', name: 'Jules Koundé',            club: 'FC Barcelona',      country: 'Francia',      imageUrl: '' },
-                { id: 'dfd-8', name: 'Nahuel Molina',           club: 'Atlético Madrid',   country: 'Argentina',    imageUrl: '' },
-                { id: 'dfd-9', name: 'Denzel Dumfries',         club: 'Inter Milán',       country: 'Países Bajos', imageUrl: '' }
+                { id: 'dfd-1', name: 'Achraf Hakimi', club: 'PSG', country: 'Marruecos', imageUrl: '' },
+                { id: 'dfd-2', name: 'Trent Alexander-Arnold', club: 'Liverpool', country: 'Inglaterra', imageUrl: '' },
+                { id: 'dfd-3', name: 'Dani Carvajal', club: 'Real Madrid', country: 'España', imageUrl: '' },
+                { id: 'dfd-4', name: 'Kyle Walker', club: 'Manchester City', country: 'Inglaterra', imageUrl: '' },
+                { id: 'dfd-5', name: 'Jeremie Frimpong', club: 'Bayer Leverkusen', country: 'Países Bajos', imageUrl: '' },
+                { id: 'dfd-6', name: 'Jules Koundé', club: 'FC Barcelona', country: 'Francia', imageUrl: '' }
             ],
             MCD: [
-                { id: 'mcd-1', name: 'Rodri Hernández',      club: 'Manchester City',   country: 'España',         imageUrl: '' },
-                { id: 'mcd-2', name: 'Declan Rice',          club: 'Arsenal',           country: 'Inglaterra',     imageUrl: '' },
-                { id: 'mcd-3', name: 'Aurélien Tchouaméni',  club: 'Real Madrid',       country: 'Francia',        imageUrl: '' },
-                { id: 'mcd-4', name: 'Alexis Mac Allister',  club: 'Liverpool',         country: 'Argentina',      imageUrl: '' },
-                { id: 'mcd-5', name: 'Moisés Caicedo',       club: 'Chelsea',           country: 'Ecuador',        imageUrl: '' },
-                { id: 'mcd-6', name: 'Bruno Guimarães',      club: 'Newcastle',         country: 'Brasil',         imageUrl: '' },
-                { id: 'mcd-7', name: 'Joshua Kimmich',       club: 'Bayern Múnich',     country: 'Alemania',       imageUrl: '' },
-                { id: 'mcd-8', name: 'Hakan Çalhanoğlu',     club: 'Inter Milán',       country: 'Turquía',        imageUrl: '' },
-                { id: 'mcd-9', name: 'Martín Zubimendi',     club: 'Real Sociedad',     country: 'España',         imageUrl: '' }
+                { id: 'mcd-1', name: 'Rodri Hernández', club: 'Manchester City', country: 'España', imageUrl: '' },
+                { id: 'mcd-2', name: 'Declan Rice', club: 'Arsenal', country: 'Inglaterra', imageUrl: '' },
+                { id: 'mcd-3', name: 'Aurélien Tchouaméni', club: 'Real Madrid', country: 'Francia', imageUrl: '' },
+                { id: 'mcd-4', name: 'Alexis Mac Allister', club: 'Liverpool', country: 'Argentina', imageUrl: '' },
+                { id: 'mcd-5', name: 'Moisés Caicedo', club: 'Chelsea', country: 'Ecuador', imageUrl: '' },
+                { id: 'mcd-6', name: 'Joshua Kimmich', club: 'Bayern Múnich', country: 'Alemania', imageUrl: '' }
             ],
             MC: [
-                { id: 'mc-1',  name: 'Jude Bellingham',      club: 'Real Madrid',       country: 'Inglaterra',     imageUrl: '' },
-                { id: 'mc-2',  name: 'Kevin De Bruyne',      club: 'Manchester City',   country: 'Bélgica',        imageUrl: '' },
-                { id: 'mc-3',  name: 'Federico Valverde',    club: 'Real Madrid',       country: 'Uruguay',        imageUrl: '' },
-                { id: 'mc-4',  name: 'Martin Ødegaard',      club: 'Arsenal',           country: 'Noruega',        imageUrl: '' },
-                { id: 'mc-5',  name: 'Florian Wirtz',        club: 'Bayer Leverkusen',  country: 'Alemania',       imageUrl: '' },
-                { id: 'mc-6',  name: 'Pedri González',       club: 'FC Barcelona',      country: 'España',         imageUrl: '' },
-                { id: 'mc-7',  name: 'Jamal Musiala',        club: 'Bayern Múnich',     country: 'Alemania',       imageUrl: '' },
-                { id: 'mc-8',  name: 'Nicolò Barella',       club: 'Inter Milán',       country: 'Italia',         imageUrl: '' },
-                { id: 'mc-9',  name: 'Enzo Fernández',       club: 'Chelsea',           country: 'Argentina',      imageUrl: '' },
-                { id: 'mc-10', name: 'Vitinha Ferreira',     club: 'PSG',               country: 'Portugal',       imageUrl: '' }
+                { id: 'mc-1', name: 'Jude Bellingham', club: 'Real Madrid', country: 'Inglaterra', imageUrl: '' },
+                { id: 'mc-2', name: 'Kevin De Bruyne', club: 'Manchester City', country: 'Bélgica', imageUrl: '' },
+                { id: 'mc-3', name: 'Federico Valverde', club: 'Real Madrid', country: 'Uruguay', imageUrl: '' },
+                { id: 'mc-4', name: 'Martin Ødegaard', club: 'Arsenal', country: 'Noruega', imageUrl: '' },
+                { id: 'mc-5', name: 'Florian Wirtz', club: 'Bayer Leverkusen', country: 'Alemania', imageUrl: '' },
+                { id: 'mc-6', name: 'Pedri González', club: 'FC Barcelona', country: 'España', imageUrl: '' },
+                { id: 'mc-7', name: 'Jamal Musiala', club: 'Bayern Múnich', country: 'Alemania', imageUrl: '' },
+                { id: 'mc-8', name: 'Enzo Fernández', club: 'Chelsea', country: 'Argentina', imageUrl: '' }
             ],
             EI: [
-                { id: 'ei-1', name: 'Vinícius Júnior',       club: 'Real Madrid',       country: 'Brasil',         imageUrl: '' },
-                { id: 'ei-2', name: 'Rafael Leão',           club: 'AC Milan',          country: 'Portugal',       imageUrl: '' },
-                { id: 'ei-3', name: 'Khvicha Kvaratskhelia', club: 'Napoli',            country: 'Georgia',        imageUrl: '' },
-                { id: 'ei-4', name: 'Nico Williams',         club: 'Athletic Club',     country: 'España',         imageUrl: '' },
-                { id: 'ei-5', name: 'Luis Díaz',             club: 'Liverpool',         country: 'Colombia',       imageUrl: '' },
-                { id: 'ei-6', name: 'Gabriel Martinelli',    club: 'Arsenal',           country: 'Brasil',         imageUrl: '' },
-                { id: 'ei-7', name: 'Bradley Barcola',       club: 'PSG',               country: 'Francia',        imageUrl: '' },
-                { id: 'ei-8', name: 'Jeremy Doku',           club: 'Manchester City',   country: 'Bélgica',        imageUrl: '' },
-                { id: 'ei-9', name: 'Kaoru Mitoma',          club: 'Brighton',          country: 'Japón',          imageUrl: '' }
+                { id: 'ei-1', name: 'Vinícius Júnior', club: 'Real Madrid', country: 'Brasil', imageUrl: '' },
+                { id: 'ei-2', name: 'Rafael Leão', club: 'AC Milan', country: 'Portugal', imageUrl: '' },
+                { id: 'ei-3', name: 'Khvicha Kvaratskhelia', club: 'Napoli', country: 'Georgia', imageUrl: '' },
+                { id: 'ei-4', name: 'Nico Williams', club: 'Athletic Club', country: 'España', imageUrl: '' },
+                { id: 'ei-5', name: 'Luis Díaz', club: 'Liverpool', country: 'Colombia', imageUrl: '' },
+                { id: 'ei-6', name: 'Bradley Barcola', club: 'PSG', country: 'Francia', imageUrl: '' }
             ],
             DC: [
-                { id: 'dc-1', name: 'Erling Haaland',        club: 'Manchester City',   country: 'Noruega',        imageUrl: '' },
-                { id: 'dc-2', name: 'Kylian Mbappé',         club: 'Real Madrid',       country: 'Francia',        imageUrl: '' },
-                { id: 'dc-3', name: 'Harry Kane',            club: 'Bayern Múnich',     country: 'Inglaterra',     imageUrl: '' },
-                { id: 'dc-4', name: 'Lautaro Martínez',      club: 'Inter Milán',       country: 'Argentina',      imageUrl: '' },
-                { id: 'dc-5', name: 'Alexander Isak',        club: 'Newcastle',         country: 'Suecia',         imageUrl: '' },
-                { id: 'dc-6', name: 'Viktor Gyökeres',       club: 'Sporting CP',       country: 'Suecia',         imageUrl: '' },
-                { id: 'dc-7', name: 'Julián Álvarez',        club: 'Atlético Madrid',   country: 'Argentina',      imageUrl: '' },
-                { id: 'dc-8', name: 'Ollie Watkins',         club: 'Aston Villa',       country: 'Inglaterra',     imageUrl: '' },
-                { id: 'dc-9', name: 'Victor Osimhen',        club: 'Galatasaray',       country: 'Nigeria',        imageUrl: '' }
+                { id: 'dc-1', name: 'Erling Haaland', club: 'Manchester City', country: 'Noruega', imageUrl: '' },
+                { id: 'dc-2', name: 'Kylian Mbappé', club: 'Real Madrid', country: 'Francia', imageUrl: '' },
+                { id: 'dc-3', name: 'Harry Kane', club: 'Bayern Múnich', country: 'Inglaterra', imageUrl: '' },
+                { id: 'dc-4', name: 'Lautaro Martínez', club: 'Inter Milán', country: 'Argentina', imageUrl: '' },
+                { id: 'dc-5', name: 'Alexander Isak', club: 'Newcastle', country: 'Suecia', imageUrl: '' },
+                { id: 'dc-6', name: 'Julián Álvarez', club: 'Atlético Madrid', country: 'Argentina', imageUrl: '' }
             ],
             ED: [
-                { id: 'ed-1', name: 'Bukayo Saka',           club: 'Arsenal',           country: 'Inglaterra',     imageUrl: '' },
-                { id: 'ed-2', name: 'Mohamed Salah',         club: 'Liverpool',         country: 'Egipto',         imageUrl: '' },
-                { id: 'ed-3', name: 'Lamine Yamal',          club: 'FC Barcelona',      country: 'España',         imageUrl: '' },
-                { id: 'ed-4', name: 'Cole Palmer',           club: 'Chelsea',           country: 'Inglaterra',     imageUrl: '' },
-                { id: 'ed-5', name: 'Rodrygo Goes',          club: 'Real Madrid',       country: 'Brasil',         imageUrl: '' },
-                { id: 'ed-6', name: 'Phil Foden',            club: 'Manchester City',   country: 'Inglaterra',     imageUrl: '' },
-                { id: 'ed-7', name: 'Michael Olise',         club: 'Bayern Múnich',     country: 'Francia',        imageUrl: '' },
-                { id: 'ed-8', name: 'Ousmane Dembélé',       club: 'PSG',               country: 'Francia',        imageUrl: '' },
-                { id: 'ed-9', name: 'Savinho Moreira',       club: 'Manchester City',   country: 'Brasil',         imageUrl: '' }
+                { id: 'ed-1', name: 'Bukayo Saka', club: 'Arsenal', country: 'Inglaterra', imageUrl: '' },
+                { id: 'ed-2', name: 'Mohamed Salah', club: 'Liverpool', country: 'Egipto', imageUrl: '' },
+                { id: 'ed-3', name: 'Lamine Yamal', club: 'FC Barcelona', country: 'España', imageUrl: '' },
+                { id: 'ed-4', name: 'Cole Palmer', club: 'Chelsea', country: 'Inglaterra', imageUrl: '' },
+                { id: 'ed-5', name: 'Rodrygo Goes', club: 'Real Madrid', country: 'Brasil', imageUrl: '' },
+                { id: 'ed-6', name: 'Phil Foden', club: 'Manchester City', country: 'Inglaterra', imageUrl: '' }
             ]
         };
 
         const COACH_AGGRESSION_PROFILES = {
-            'Pep Guardiola': 1.18,
-            'Jürgen Klopp': 1.22,
-            'José Mourinho': 1.12,
-            'Carlo Ancelotti': 1.02,
-            'Lionel Scaloni': 1.0,
-            'Diego Simeone': 1.15,
-            'Marcelo Bielsa': 1.2,
-            'Zinedine Zidane': 1.05,
-            'Alex Ferguson': 1.2,
-            'Luis Enrique': 1.08,
-            'Hans-Dieter Flick': 1.14,
-            'Mikel Arteta': 1.04
+            'Pep Guardiola': 1.18, 'Jürgen Klopp': 1.22, 'José Mourinho': 1.12, 'Carlo Ancelotti': 1.02,
+            'Lionel Scaloni': 1.0, 'Diego Simeone': 1.15, 'Marcelo Bielsa': 1.2, 'Zinedine Zidane': 1.05
         };
 
-        let customPlayerUrls = {};
-        let initialBudget = 1000;
-        let matchMeta = {
-            roomId: 'LOCAL',
-            mode: 'Actual',
-            botDifficulty: 'equilibrado'
-        };
+        let customPlayerUrls = {}, initialBudget = 1000, matchSeed = 1;
+        let matchMeta = { roomId: 'LOCAL', mode: 'Actual', botDifficulty: 'equilibrado', isOnline: false, isHost: true, myPlayerId: 0 };
         let players = [
             { id: 0, name: 'Jugador 1', isBot: false, role: 'Host', budget: 1000, lineup: {} },
             { id: 1, name: 'Jugador 2', isBot: false, role: 'Real', budget: 1000, lineup: {} }
         ];
-        let viewingPlayerId = 0;
-        let currentSlotIndex = 0;
-        let slotQueues = {};
-        let slotCursors = {};
-        let usedPlayerIds = new Set();
-        let activeLot = null;
-        let autoBotsEnabled = true;
-        let botTimerId = null;
-        let autoRedirectTimerId = null;
+        let viewingPlayerId = 0, currentSlotIndex = 0, slotQueues = {}, slotCursors = {}, activeLot = null, lastReveal = null;
+        let autoBotsEnabled = true, botTimerId = null, autoRedirectTimerId = null, syncStream = null, syncPollId = null, lastRemoteRev = -1, matchRevision = 0, logEntries = [];
 
-        function clearAutoRedirect() {
-            if (autoRedirectTimerId) {
-                clearTimeout(autoRedirectTimerId);
-                autoRedirectTimerId = null;
+        function seededRandom(seed) { let t = seed % 2147483647; if (t <= 0) t += 2147483646; return () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646; }; }
+        function shuffleSeeded(list, rng) { const c = list.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+        const escapeAttr = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const isValidHttpUrl = (s) => { try { const u = new URL((s || '').trim()); return u.protocol === 'https:' || u.protocol === 'http:'; } catch { return false; } };
+        const clearAutoRedirect = () => { if (autoRedirectTimerId) { clearTimeout(autoRedirectTimerId); autoRedirectTimerId = null; } };
+        const stopBotLoop = () => { if (botTimerId) { clearTimeout(botTimerId); botTimerId = null; } };
+        const getPlayerImageUrl = (id, fb = '') => (customPlayerUrls[id] || fb || '').trim();
+
+        function roomMatchUrl() {
+            return `${FIREBASE_DB_URL}/rooms/${encodeURIComponent(matchMeta.roomId)}/match.json`;
+        }
+        function roomRootUrl() {
+            return `${FIREBASE_DB_URL}/rooms/${encodeURIComponent(matchMeta.roomId)}.json`;
+        }
+
+        function serializeMatchState() {
+            return {
+                rev: matchRevision,
+                seed: matchSeed,
+                mode: matchMeta.mode,
+                botDifficulty: matchMeta.botDifficulty,
+                initialBudget,
+                currentSlotIndex,
+                slotCursors,
+                autoBotsEnabled,
+                players,
+                activeLot: activeLot ? {
+                    slotId: activeLot.slot.id,
+                    candidateId: activeLot.candidate.id,
+                    candidateNumber: activeLot.candidateNumber,
+                    basePrice: activeLot.basePrice,
+                    currentAmount: activeLot.currentAmount,
+                    hasBid: activeLot.hasBid,
+                    highestBidderId: activeLot.highestBidderId,
+                    eligiblePlayerIds: activeLot.eligiblePlayerIds,
+                    passedPlayerIds: Array.from(activeLot.passedPlayerIds || []),
+                    closed: activeLot.closed
+                } : null,
+                lastReveal,
+                logs: logEntries.slice(-40),
+                updatedAt: Date.now()
+            };
+        }
+
+        function applyRemoteMatchState(remote) {
+            if (!remote || typeof remote !== 'object') return;
+            const rev = Number(remote.rev || 0);
+            if (rev <= lastRemoteRev) return;
+            lastRemoteRev = rev;
+            matchRevision = rev;
+
+            if (remote.seed && remote.seed !== matchSeed) {
+                matchSeed = Number(remote.seed);
+                buildMatchQueues(matchSeed);
             }
-        }
-
-        function escapeAttr(val) {
-            return String(val || '')
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-        }
-
-        function isValidHttpUrl(str) {
-            if (!str || typeof str !== 'string') return false;
-            const trimmed = str.trim();
-            if (!trimmed) return false;
-            try {
-                const u = new URL(trimmed);
-                return u.protocol === 'https:' || u.protocol === 'http:';
-            } catch {
-                return false;
+            if (Array.isArray(remote.players) && remote.players.length) {
+                players = remote.players.map((p, i) => ({ ...p, id: i, lineup: p.lineup || {} }));
             }
-        }
-
-        function stopBotLoop() {
-            if (botTimerId) {
-                clearTimeout(botTimerId);
-                botTimerId = null;
+            if (remote.slotCursors && typeof remote.slotCursors === 'object') {
+                slotCursors = { ...slotCursors, ...remote.slotCursors };
             }
-        }
+            currentSlotIndex = Number(remote.currentSlotIndex || 0);
+            autoBotsEnabled = remote.autoBotsEnabled !== false;
+            lastReveal = remote.lastReveal || null;
+            logEntries = Array.isArray(remote.logs) ? remote.logs : [];
 
-        function scheduleNextBotTurn(delayMs = 850) {
-            stopBotLoop();
-            if (!autoBotsEnabled || !activeLot || activeLot.closed) return;
-            const modal = document.getElementById('auction-modal');
-            if (!modal || modal.classList.contains('hidden')) return;
-
-            botTimerId = setTimeout(() => {
-                stepAutonomousBots();
-            }, delayMs);
-        }
-
-        function loadLobbyConfig() {
-            const params = new URLSearchParams(window.location.search);
-            const urlRoom = (params.get('room') || '').trim().toUpperCase();
-            const urlMode = (params.get('mode') || '').trim();
-
-            try {
-                const raw = localStorage.getItem(LOBBY_STORAGE_KEY);
-                if (raw) {
-                    const lobby = JSON.parse(raw);
-                    if (lobby && typeof lobby === 'object') {
-                        initialBudget = Number(lobby.budget) || 1000;
-                        matchMeta.roomId = urlRoom || lobby.roomId || 'LOCAL';
-                        matchMeta.mode = urlMode || lobby.mode || 'Actual';
-                        matchMeta.botDifficulty = lobby.botDifficulty || 'equilibrado';
-
-                        if (Array.isArray(lobby.participants) && lobby.participants.length > 0) {
-                            players = lobby.participants.slice(0, 8).map((p, idx) => ({
-                                id: idx,
-                                name: (p.name || `Jugador ${idx + 1}`).trim(),
-                                isBot: Boolean(p.isBot),
-                                role: p.role || (p.isBot ? 'DT Bot' : 'Real'),
-                                budget: initialBudget,
-                                lineup: {}
-                            }));
-                        }
-                    }
-                } else {
-                    if (urlRoom) matchMeta.roomId = urlRoom;
-                    if (urlMode) matchMeta.mode = urlMode;
-                }
-            } catch {
-                // Usar configuración local por defecto
-            }
-
-            document.getElementById('header-mode-badge').textContent = matchMeta.mode;
-            document.getElementById('header-room-badge').textContent = matchMeta.roomId;
-            document.title = `${matchMeta.roomId} (${matchMeta.mode}) — Subasta Táctica 4-3-3`;
-        }
-
-        function loadSavedUrls() {
-            try {
-                const raw = localStorage.getItem(STORAGE_URLS_KEY);
-                const parsed = raw ? JSON.parse(raw) : {};
-                customPlayerUrls = (parsed && typeof parsed === 'object') ? parsed : {};
-            } catch {
-                customPlayerUrls = {};
-            }
-        }
-
-        function saveUrlsToStorage() {
-            try {
-                localStorage.setItem(STORAGE_URLS_KEY, JSON.stringify(customPlayerUrls));
-            } catch {
-                // Ignorar si almacenamiento está restringido
-            }
-        }
-
-        function getPlayerImageUrl(playerId, fallbackUrl = '') {
-            const saved = customPlayerUrls[playerId];
-            if (typeof saved === 'string' && saved.trim()) return saved.trim();
-            return (fallbackUrl || '').trim();
-        }
-
-        function setPlayerImageUrl(playerId, url) {
-            const clean = (url || '').trim();
-            if (clean) {
-                customPlayerUrls[playerId] = clean;
+            if (remote.activeLot) {
+                const slot = TACTICAL_SLOTS.find(s => s.id === remote.activeLot.slotId) || TACTICAL_SLOTS[0];
+                const pool = PLAYER_POOLS[slot.poolKey] || [];
+                const cand = (slotQueues[slot.id] || []).find(c => c.id === remote.activeLot.candidateId)
+                    || pool.find(c => c.id === remote.activeLot.candidateId)
+                    || pool[0];
+                activeLot = {
+                    slot,
+                    candidate: { ...cand, slotCode: slot.code, imageUrl: getPlayerImageUrl(cand.id, cand.imageUrl) },
+                    candidateNumber: Number(remote.activeLot.candidateNumber || 1),
+                    basePrice: Number(remote.activeLot.basePrice || 10),
+                    currentAmount: Number(remote.activeLot.currentAmount || 10),
+                    hasBid: Boolean(remote.activeLot.hasBid),
+                    highestBidderId: remote.activeLot.highestBidderId ?? null,
+                    eligiblePlayerIds: Array.isArray(remote.activeLot.eligiblePlayerIds) ? remote.activeLot.eligiblePlayerIds : [],
+                    passedPlayerIds: new Set(Array.isArray(remote.activeLot.passedPlayerIds) ? remote.activeLot.passedPlayerIds : []),
+                    closed: Boolean(remote.activeLot.closed)
+                };
             } else {
-                delete customPlayerUrls[playerId];
+                activeLot = null;
             }
-            saveUrlsToStorage();
 
-            Object.keys(slotQueues).forEach(slotId => {
-                slotQueues[slotId] = slotQueues[slotId].map(item =>
-                    item.id === playerId ? { ...item, imageUrl: clean } : item
-                );
-            });
-            if (activeLot && activeLot.candidate && activeLot.candidate.id === playerId) {
-                activeLot.candidate.imageUrl = clean;
-                if (!activeLot.closed) {
-                    document.getElementById('auc-visual-card').innerHTML = buildMysterySilhouetteHTML(
-                        activeLot.candidateNumber,
-                        activeLot.basePrice,
-                        activeLot.slot.code,
-                        activeLot.candidate
-                    );
-                } else {
-                    const tag = activeLot.hasBid && activeLot.highestBidderId !== null
-                        ? `Fichado $${activeLot.currentAmount}M`
-                        : `Base $${activeLot.basePrice}M`;
-                    document.getElementById('auc-visual-card').innerHTML = buildRevealedPlayerHTML(activeLot.candidate, tag);
-                }
+            renderAll();
+            const modal = document.getElementById('auction-modal');
+            if (modal && !modal.classList.contains('hidden') && activeLot) {
+                hydrateAuctionUI();
             }
-            players.forEach(p => {
-                Object.keys(p.lineup).forEach(slotId => {
-                    if (p.lineup[slotId] && p.lineup[slotId].id === playerId) {
-                        p.lineup[slotId].imageUrl = clean;
-                    }
+            if (matchMeta.isHost && activeLot && !activeLot.closed) {
+                scheduleNextBotTurn(950);
+            }
+        }
+
+        async function commitMatchState(logHtml = null) {
+            if (logHtml) logEntries.push(logHtml);
+            matchRevision = Math.max(matchRevision + 1, lastRemoteRev + 1);
+            lastRemoteRev = matchRevision;
+            const payload = serializeMatchState();
+            if (!matchMeta.isOnline) return;
+            try {
+                await fetch(roomMatchUrl(), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
                 });
-            });
-            renderPitchSlots();
-            updateUrlCounterLabel();
-        }
-
-        function updateUrlCounterLabel() {
-            const count = Object.values(customPlayerUrls).filter(u => typeof u === 'string' && u.trim()).length;
-            const el = document.getElementById('url-counter-label');
-            if (el) {
-                el.textContent = `${count} ${count === 1 ? 'URL cargada' : 'URLs cargadas'} • Se guardan automáticamente en este navegador`;
+                document.getElementById('header-sync-badge').textContent = 'Firebase OK';
+            } catch {
+                document.getElementById('header-sync-badge').textContent = 'Error Sync';
             }
         }
 
-        function shuffleArray(list) {
-            const copy = list.slice();
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                const temp = copy[i];
-                copy[i] = copy[j];
-                copy[j] = temp;
+        async function initFirebaseSync() {
+            if (!matchMeta.isOnline) {
+                document.getElementById('header-sync-badge').textContent = 'LOCAL';
+                return;
             }
-            return copy;
-        }
-
-        function pickVariedBasePrice(lastPrice = null) {
-            const candidates = VARIED_BASE_PRICES.filter(p => p !== lastPrice);
-            const pool = candidates.length > 0 ? candidates : VARIED_BASE_PRICES;
-            return pool[Math.floor(Math.random() * pool.length)];
-        }
-
-        function buildMatchQueues() {
-            usedPlayerIds = new Set();
-            slotQueues = {};
-            slotCursors = {};
-
-            const shuffledPools = {};
-            Object.keys(PLAYER_POOLS).forEach(key => {
-                shuffledPools[key] = shuffleArray(PLAYER_POOLS[key]);
-            });
-
-            TACTICAL_SLOTS.forEach(slot => {
-                const available = shuffledPools[slot.poolKey].filter(p => !usedPlayerIds.has(p.id));
-                const isTwinSlot = slot.poolKey === 'DFC' || slot.poolKey === 'MC';
-                const takeCount = isTwinSlot
-                    ? Math.min(Math.max(4, Math.floor(available.length / 2)), available.length)
-                    : available.length;
-                const chosenSlice = available.slice(0, takeCount);
-
-                const queue = [];
-                let prevPrice = null;
-
-                for (const item of chosenSlice) {
-                    if (!usedPlayerIds.has(item.id)) {
-                        usedPlayerIds.add(item.id);
-                        const basePrice = pickVariedBasePrice(prevPrice);
-                        prevPrice = basePrice;
-                        queue.push({
-                            ...item,
-                            imageUrl: getPlayerImageUrl(item.id, item.imageUrl),
-                            slotCode: slot.code,
-                            basePrice: basePrice
-                        });
+            try {
+                const res = await fetch(roomRootUrl(), { cache: 'no-store' });
+                const room = res.ok ? await res.json() : null;
+                if (room) {
+                    initialBudget = Number(room.budget) || initialBudget;
+                    matchMeta.botDifficulty = room.botDifficulty || matchMeta.botDifficulty;
+                    if (Array.isArray(room.participants) && room.participants.length) {
+                        players = room.participants.slice(0, 8).map((p, idx) => ({
+                            id: idx,
+                            name: (p.name || `Jugador ${idx + 1}`).trim(),
+                            isBot: Boolean(p.isBot),
+                            role: p.role || (p.isBot ? 'DT Bot' : 'Real'),
+                            budget: initialBudget,
+                            lineup: {}
+                        }));
+                        const myIdx = players.findIndex(p => !p.isBot && p.role !== 'Host');
+                        if (!matchMeta.isHost && myIdx >= 0) matchMeta.myPlayerId = myIdx;
+                    }
+                    if (room.match) {
+                        applyRemoteMatchState(room.match);
+                    } else if (matchMeta.isHost) {
+                        matchSeed = Date.now() % 1000000;
+                        buildMatchQueues(matchSeed);
+                        await commitMatchState(`🟢 Sala <strong>${matchMeta.roomId}</strong> lista para subastar.`);
                     }
                 }
+                document.getElementById('header-sync-badge').textContent = matchMeta.isHost ? 'HOST LIVE' : 'GUEST LIVE';
+            } catch {
+                document.getElementById('header-sync-badge').textContent = 'OFFLINE';
+            }
 
-                slotQueues[slot.id] = queue;
+            const poll = async () => {
+                try {
+                    const r = await fetch(roomMatchUrl(), { cache: 'no-store' });
+                    if (r.ok) applyRemoteMatchState(await r.json());
+                } catch {}
+            };
+            try {
+                syncStream = new EventSource(`${roomMatchUrl()}?sse=true`);
+                syncStream.addEventListener('put', poll);
+                syncStream.addEventListener('patch', poll);
+            } catch {}
+            syncPollId = setInterval(poll, 1200);
+        }
+
+        function buildMatchQueues(seed = matchSeed) {
+            const rng = seededRandom(seed);
+            const used = new Set();
+            slotQueues = {}; slotCursors = {};
+            const pools = {};
+            Object.keys(PLAYER_POOLS).forEach(k => pools[k] = shuffleSeeded(PLAYER_POOLS[k], rng));
+            TACTICAL_SLOTS.forEach(slot => {
+                const avail = pools[slot.poolKey].filter(p => !used.has(p.id));
+                const slice = avail.length ? avail : pools[slot.poolKey];
+                let prev = null;
+                slotQueues[slot.id] = slice.map(item => {
+                    used.add(item.id);
+                    const basePrice = VARIED_BASE_PRICES[Math.floor(rng() * VARIED_BASE_PRICES.length)];
+                    prev = basePrice;
+                    return { ...item, slotCode: slot.code, basePrice, imageUrl: getPlayerImageUrl(item.id, item.imageUrl) };
+                });
                 slotCursors[slot.id] = 0;
             });
         }
 
-        function pullExtraUniqueCandidate(slot) {
-            const remaining = shuffleArray(PLAYER_POOLS[slot.poolKey]).filter(p => !usedPlayerIds.has(p.id));
-            if (remaining.length === 0) return null;
-            const picked = remaining[0];
-            usedPlayerIds.add(picked.id);
-            const currentQueue = slotQueues[slot.id] || [];
-            const prevPrice = currentQueue.length > 0 ? currentQueue[currentQueue.length - 1].basePrice : null;
-            return {
-                ...picked,
-                imageUrl: getPlayerImageUrl(picked.id, picked.imageUrl),
-                slotCode: slot.code,
-                basePrice: pickVariedBasePrice(prevPrice)
-            };
+        function buildMysterySilhouetteHTML(num, base, code, cand) {
+            const url = getPlayerImageUrl(cand.id, cand.imageUrl);
+            const visual = isValidHttpUrl(url)
+                ? `<div class="relative w-full h-full rounded-xl bg-slate-950 overflow-hidden flex items-end justify-center pt-2"><img src="${escapeAttr(url)}" class="jugador-silueta w-full h-full"><span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-950/90 text-amber-300 text-xs font-black">?</span></div>`
+                : `<div class="mystery-cutout"><div class="mystery-head text-2xl">?</div><div class="mystery-shoulders"><span class="text-xs font-black text-slate-200">#${num}</span></div></div>`;
+            return `<div class="flex items-center justify-between text-[11px] font-black z-10"><span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950">Base $${base}M</span><span class="px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-amber-400/40">${code}</span></div><div class="my-1.5 flex-1 min-h-0 overflow-hidden">${visual}</div><div class="text-center text-xs font-bold text-slate-300 truncate">Silueta #${num} • $${base}M</div>`;
         }
 
-        function buildFallbackMysteryCutoutHTML(candidateNumber) {
-            return `
-                <div class="mystery-cutout">
-                    <div class="mystery-head text-2xl sm:text-3xl">?</div>
-                    <div class="mystery-shoulders">
-                        <span class="text-xs font-black tracking-wider text-slate-200">#${candidateNumber}</span>
-                    </div>
-                </div>
-            `;
+        function buildRevealedPlayerHTML(p, tag) {
+            return `<div class="revealed-card w-full h-full rounded-xl p-3 flex flex-col justify-between text-left"><div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[11px] font-black">${p.slotCode || ''}</span><span class="px-2 py-0.5 rounded-md bg-slate-950/85 border border-emerald-400/50 text-emerald-300 text-[11px] font-black">${tag}</span></div><div class="flex-1 flex items-center justify-center"><span class="w-16 h-16 rounded-2xl bg-emerald-400 text-slate-950 font-black text-xl flex items-center justify-center">★</span></div><div><p class="text-base sm:text-lg font-black text-white truncate">${p.name}</p><p class="text-xs font-semibold text-emerald-200 truncate">${p.club} • ${p.country}</p></div></div>`;
         }
 
-        function buildMysterySilhouetteHTML(candidateNumber, basePrice, slotCode, candidateObj = null) {
-            const imgUrl = candidateObj ? getPlayerImageUrl(candidateObj.id, candidateObj.imageUrl) : '';
-            const visualBody = isValidHttpUrl(imgUrl)
-                ? `
-                    <div class="relative w-full h-full rounded-xl bg-[radial-gradient(circle_at_50%_45%,rgba(148,163,184,0.28),rgba(2,6,23,0.96)_72%)] border border-slate-700/80 overflow-hidden flex items-end justify-center pt-2">
-                        <img src="${escapeAttr(imgUrl)}" alt="Silueta #${candidateNumber}"
-                            class="jugador-silueta w-full h-full"
-                            onerror="this.parentElement.outerHTML = decodeURIComponent('${encodeURIComponent(buildFallbackMysteryCutoutHTML(candidateNumber))}')">
-                        <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-950/90 text-amber-300 text-xs font-black border border-amber-400/40">
-                            ?
-                        </span>
-                    </div>
-                `
-                : buildFallbackMysteryCutoutHTML(candidateNumber);
-
-            return `
-                <div class="flex items-center justify-between text-[11px] font-black z-10">
-                    <span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950">Base $${basePrice}M</span>
-                    <span class="px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-amber-400/40">${slotCode}</span>
-                </div>
-                <div class="my-1.5 flex-1 min-h-0 overflow-hidden">
-                    ${visualBody}
-                </div>
-                <div class="text-center text-xs font-bold text-slate-300 truncate">
-                    Silueta #${candidateNumber} • $${basePrice}M
-                </div>
-            `;
-        }
-
-        function buildRevealedPlayerHTML(playerObj, priceTagText) {
-            const initials = playerObj.name
-                .split(' ')
-                .filter(Boolean)
-                .slice(0, 2)
-                .map(part => part[0])
-                .join('')
-                .toUpperCase();
-
-            const imgUrl = getPlayerImageUrl(playerObj.id, playerObj.imageUrl);
-            const avatarBlock = isValidHttpUrl(imgUrl)
-                ? `<div class="flex-1 min-h-0 w-full flex items-end justify-center overflow-hidden my-1.5 rounded-xl bg-[radial-gradient(circle_at_50%_45%,rgba(16,185,129,0.22),rgba(2,6,23,0.92)_75%)] border border-emerald-400/40">
-                        <img src="${escapeAttr(imgUrl)}" alt="${escapeAttr(playerObj.name)}"
-                            class="player-cutout-img w-full h-full pt-2"
-                            onerror="this.outerHTML='<span class=\\'w-16 h-16 my-auto rounded-2xl bg-emerald-400 text-slate-950 font-black text-xl flex items-center justify-center shrink-0\\'>${initials}</span>'">
-                   </div>`
-                : `<div class="flex-1 flex items-center justify-center my-1.5">
-                        <span class="w-16 h-16 rounded-2xl bg-emerald-400 text-slate-950 font-black text-xl flex items-center justify-center shrink-0">${initials}</span>
-                   </div>`;
-
-            return `
-                <div class="revealed-card w-full h-full rounded-xl p-3 flex flex-col justify-between text-left">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[11px] font-black">${playerObj.slotCode || ''}</span>
-                        <span class="px-2 py-0.5 rounded-md bg-slate-950/85 border border-emerald-400/50 text-emerald-300 text-[11px] font-black">
-                            ${priceTagText}
-                        </span>
-                    </div>
-                    ${avatarBlock}
-                    <div class="min-w-0">
-                        <p class="text-base sm:text-lg font-black text-white leading-tight truncate">${playerObj.name}</p>
-                        <p class="text-xs font-semibold text-emerald-200 truncate">${playerObj.club} • ${playerObj.country}</p>
-                    </div>
-                </div>
-            `;
-        }
-
-        function pushAuctionLog(htmlText) {
-            const feed = document.getElementById('auc-log-feed');
-            if (!feed) return;
-            const row = document.createElement('div');
-            row.className = 'text-slate-200 leading-snug';
-            row.innerHTML = htmlText;
-            feed.appendChild(row);
-            feed.scrollTop = feed.scrollHeight;
-        }
-
-        function getEligiblePlayerIds(slotId) {
-            return players.filter(p => !p.lineup[slotId]).map(p => p.id);
-        }
-
-        function getLotNumberForSlot(slotId) {
-            const signedCount = players.filter(p => Boolean(p.lineup[slotId])).length;
-            return Math.min(players.length, signedCount + 1);
-        }
+        function getEligiblePlayerIds(slotId) { return players.filter(p => !p.lineup[slotId]).map(p => p.id); }
+        function getLotNumberForSlot(slotId) { return Math.min(players.length, players.filter(p => Boolean(p.lineup[slotId])).length + 1); }
 
         function advanceSlotIfAllFilled(slotId) {
-            const slotIdx = TACTICAL_SLOTS.findIndex(s => s.id === slotId);
-            if (slotIdx === -1) return;
-
-            const allFilled = players.every(p => Boolean(p.lineup[slotId]));
-            if (!allFilled) return;
-
-            for (let nextIdx = slotIdx + 1; nextIdx < TACTICAL_SLOTS.length; nextIdx++) {
-                const candidateSlot = TACTICAL_SLOTS[nextIdx];
-                const isCandidateFilled = players.every(p => Boolean(p.lineup[candidateSlot.id]));
-                if (!isCandidateFilled) {
-                    currentSlotIndex = nextIdx;
-                    return;
-                }
+            const idx = TACTICAL_SLOTS.findIndex(s => s.id === slotId);
+            if (idx === -1 || !players.every(p => Boolean(p.lineup[slotId]))) return;
+            for (let n = idx + 1; n < TACTICAL_SLOTS.length; n++) {
+                if (!players.every(p => Boolean(p.lineup[TACTICAL_SLOTS[n].id]))) { currentSlotIndex = n; return; }
             }
-
             currentSlotIndex = TACTICAL_SLOTS.length;
         }
 
         function getBotMaxValuation(bot, slot, basePrice) {
-            const remainingSlots = Math.max(1, TACTICAL_SLOTS.length - Object.keys(bot.lineup).length);
-            const reservePerSlot = 15;
-            const safeSpendable = Math.max(basePrice, bot.budget - (remainingSlots - 1) * reservePerSlot);
-
-            const diffMult = matchMeta.botDifficulty === 'agresivo'
-                ? 1.32
-                : (matchMeta.botDifficulty === 'conservador' ? 0.78 : 1.05);
-
+            const mult = matchMeta.botDifficulty === 'agresivo' ? 1.3 : (matchMeta.botDifficulty === 'conservador' ? 0.8 : 1.08);
             const coachMult = COACH_AGGRESSION_PROFILES[bot.name] || 1.0;
-            const modeMult = matchMeta.mode === 'Leyendas' ? 1.18 : (matchMeta.mode === 'Prime' ? 1.12 : 1.0);
-            const slotMult = (slot.code === 'DC' || slot.code === 'EI' || slot.code === 'ED' || slot.code === 'MC') ? 1.15 : 1.0;
-
-            const estimatedValue = Math.round(basePrice * 2.2 * diffMult * coachMult * modeMult * slotMult);
-            return Math.min(bot.budget, Math.max(basePrice, Math.min(safeSpendable, estimatedValue)));
+            return Math.min(bot.budget, Math.max(basePrice, Math.round(basePrice * 2.0 * mult * coachMult)));
         }
 
-        function checkAutoCloseOnAllPassed() {
-            if (!activeLot || activeLot.closed) return false;
-            const activeContenders = activeLot.eligiblePlayerIds.filter(id => !activeLot.passedPlayerIds.has(id));
-            if (activeContenders.length > 0) return false;
-
+        function scheduleNextBotTurn(delay = 950) {
             stopBotLoop();
-            if (activeLot.hasBid && activeLot.highestBidderId !== null) {
-                closeAuctionWithBasta('Todos pasaron • Adjudicado al último que pujó');
-            } else {
-                revealSkippedPlayer('Todos pasaron sin ofertas');
-            }
-            return true;
-        }
-
-        function handleHumanPass(playerId) {
-            if (!activeLot || activeLot.closed) return;
-            const player = players[playerId];
-            if (!player || player.isBot) return;
-            if (!activeLot.eligiblePlayerIds.includes(playerId)) return;
-            if (activeLot.passedPlayerIds.has(playerId)) return;
-
-            activeLot.passedPlayerIds.add(playerId);
-            pushAuctionLog(`⏭️ <strong>${player.name}</strong> decidió <span class="text-amber-300 font-bold">pasar</span>.`);
-
-            if (!checkAutoCloseOnAllPassed()) {
-                renderBiddersGrid();
-                scheduleNextBotTurn(450);
-            }
-        }
-
-        function stepAutonomousBots() {
-            if (!activeLot || activeLot.closed) return;
-            if (checkAutoCloseOnAllPassed()) return;
-
-            const pendingBots = players.filter(p =>
-                p.isBot &&
-                activeLot.eligiblePlayerIds.includes(p.id) &&
-                !p.lineup[activeLot.slot.id] &&
-                !activeLot.passedPlayerIds.has(p.id)
-            );
-
-            if (pendingBots.length === 0) {
-                checkAutoCloseOnAllPassed();
-                return;
-            }
-
-            const orderedBots = shuffleArray(pendingBots);
-            let acted = false;
-
-            for (const bot of orderedBots) {
-                if (activeLot.highestBidderId === bot.id) {
-                    continue;
+            if (!matchMeta.isHost || !autoBotsEnabled || !activeLot || activeLot.closed) return;
+            botTimerId = setTimeout(async () => {
+                if (!activeLot || activeLot.closed) return;
+                const contenders = activeLot.eligiblePlayerIds.filter(id => !activeLot.passedPlayerIds.has(id));
+                if (!contenders.length) {
+                    if (activeLot.hasBid && activeLot.highestBidderId !== null) await closeAuctionWithBasta('Todos pasaron • Adjudicado');
+                    else await revealSkippedPlayer('Todos pasaron sin ofertas');
+                    return;
                 }
-
-                const maxVal = getBotMaxValuation(bot, activeLot.slot, activeLot.basePrice);
-                const minOffer = activeLot.hasBid ? activeLot.currentAmount + 10 : activeLot.basePrice;
-
-                const canAfford = bot.budget >= minOffer;
-                const wantsToBid = canAfford && minOffer <= maxVal;
-
-                const bidChance = activeLot.hasBid
-                    ? (matchMeta.botDifficulty === 'agresivo' ? 0.62 : (matchMeta.botDifficulty === 'conservador' ? 0.32 : 0.48))
-                    : 0.72;
-
-                if (wantsToBid && Math.random() <= bidChance) {
-                    const stepChoices = activeLot.hasBid ? [10, 10, 25] : [0, 0, 10];
-                    const step = stepChoices[Math.floor(Math.random() * stepChoices.length)];
-                    const offer = activeLot.hasBid ? activeLot.currentAmount + step : activeLot.basePrice + step;
-
-                    if (offer <= bot.budget && offer <= maxVal) {
-                        activeLot.currentAmount = offer;
-                        activeLot.hasBid = true;
-                        activeLot.highestBidderId = bot.id;
-
-                        updateBidHeaderDisplay(activeLot.basePrice, activeLot.currentAmount, true, bot.id);
-                        renderBiddersGrid();
-                        refreshBasePriceEditorState();
-                        pushAuctionLog(`🤖 <strong>${bot.name} (DT Bot)</strong> subió a <strong class="text-sky-300">$${offer}M</strong>.`);
-                        acted = true;
-                        break;
+                const bots = players.filter(p => p.isBot && contenders.includes(p.id) && p.id !== activeLot.highestBidderId);
+                for (const bot of bots) {
+                    const maxVal = getBotMaxValuation(bot, activeLot.slot, activeLot.basePrice);
+                    const minOffer = activeLot.hasBid ? activeLot.currentAmount + 10 : activeLot.basePrice;
+                    if (bot.budget >= minOffer && minOffer <= maxVal && Math.random() <= 0.55) {
+                        activeLot.currentAmount = minOffer; activeLot.hasBid = true; activeLot.highestBidderId = bot.id;
+                        await commitMatchState(`🤖 <strong>${bot.name}</strong> subió a <strong class="text-sky-300">$${minOffer}M</strong>.`);
+                        renderAll(); hydrateAuctionUI(); scheduleNextBotTurn(950); return;
                     }
+                    activeLot.passedPlayerIds.add(bot.id);
+                    await commitMatchState(`🤖 <strong>${bot.name}</strong> pasa.`);
+                    renderAll(); hydrateAuctionUI(); scheduleNextBotTurn(950); return;
                 }
-
-                activeLot.passedPlayerIds.add(bot.id);
-                pushAuctionLog(`🤖 <strong>${bot.name} (DT Bot)</strong> pasa.`);
-                acted = true;
-                break;
-            }
-
-            if (!acted) {
-                const pendingHumans = players.filter(p =>
-                    !p.isBot &&
-                    activeLot.eligiblePlayerIds.includes(p.id) &&
-                    !activeLot.passedPlayerIds.has(p.id)
-                );
-                if (pendingHumans.length === 0 && activeLot.hasBid && activeLot.highestBidderId !== null) {
-                    closeAuctionWithBasta('Bots cerraron la puja • Adjudicado al último que pujó');
-                    return;
-                }
-            }
-
-            renderBiddersGrid();
-            if (!checkAutoCloseOnAllPassed()) {
-                scheduleNextBotTurn(850);
-            }
+            }, delay);
         }
 
-        function openAuctionModal() {
-            if (currentSlotIndex >= TACTICAL_SLOTS.length) {
-                openSummaryModal();
-                return;
-            }
-
-            const slot = TACTICAL_SLOTS[currentSlotIndex];
-            if (!slotQueues[slot.id] || slotQueues[slot.id].length === 0) {
-                buildMatchQueues();
-            }
-
-            const cursor = slotCursors[slot.id] || 0;
-            let candidate = slotQueues[slot.id][cursor];
-            if (!candidate) {
-                const extra = pullExtraUniqueCandidate(slot);
-                if (extra) {
-                    slotQueues[slot.id].push(extra);
-                    candidate = extra;
-                } else {
-                    const nextIdx = currentSlotIndex + 1;
-                    currentSlotIndex = nextIdx < TACTICAL_SLOTS.length ? nextIdx : TACTICAL_SLOTS.length;
-                    activeLot = null;
-                    renderAll();
-                    openAuctionModal();
-                    return;
-                }
-            }
-
-            candidate.imageUrl = getPlayerImageUrl(candidate.id, candidate.imageUrl);
-
-            const eligibleIds = getEligiblePlayerIds(slot.id);
-            const basePrice = candidate.basePrice || pickVariedBasePrice(null);
-
-            const needsNewLot =
-                !activeLot ||
-                activeLot.slot.id !== slot.id ||
-                activeLot.candidate.id !== candidate.id;
-
-            if (needsNewLot) {
+        async function openAuctionModal() {
+            if (currentSlotIndex >= TACTICAL_SLOTS.length) { openSummaryModal(); return; }
+            if (!activeLot && matchMeta.isHost) {
+                const slot = TACTICAL_SLOTS[currentSlotIndex];
+                const cursor = slotCursors[slot.id] || 0;
+                const queue = slotQueues[slot.id] || [];
+                const cand = queue[cursor % queue.length];
                 activeLot = {
-                    slot: slot,
-                    candidate: candidate,
-                    candidateNumber: cursor + 1,
-                    basePrice: basePrice,
-                    currentAmount: basePrice,
-                    hasBid: false,
-                    highestBidderId: null,
-                    eligiblePlayerIds: eligibleIds,
-                    passedPlayerIds: new Set(),
-                    closed: false
+                    slot, candidate: cand, candidateNumber: cursor + 1,
+                    basePrice: cand.basePrice, currentAmount: cand.basePrice,
+                    hasBid: false, highestBidderId: null,
+                    eligiblePlayerIds: getEligiblePlayerIds(slot.id),
+                    passedPlayerIds: new Set(), closed: false
                 };
-            } else {
-                activeLot.eligiblePlayerIds = eligibleIds;
+                lastReveal = null;
+                await commitMatchState(`📢 <strong>${slot.name} (${slot.code})</strong> inicia en <strong>$${cand.basePrice}M</strong>.`);
             }
-
+            const m = document.getElementById('auction-modal'); m.classList.remove('hidden'); m.classList.add('flex');
             hydrateAuctionUI();
-
-            const modal = document.getElementById('auction-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            scheduleNextBotTurn(850);
-        }
-
-        function refreshBasePriceEditorState() {
-            if (!activeLot) return;
-            const locked = activeLot.hasBid || activeLot.closed;
-            const lockBadge = document.getElementById('auc-base-lock-badge');
-            const feedbackEl = document.getElementById('auc-base-editor-feedback');
-            const inputEl = document.getElementById('input-custom-base-price');
-            const applyBtn = document.getElementById('btn-apply-custom-base');
-            const deltaBtns = document.querySelectorAll('.base-delta-btn');
-
-            if (locked) {
-                lockBadge.textContent = activeLot.closed ? 'Lote cerrado' : 'Precio base fijado por puja activa';
-                lockBadge.className = 'px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-extrabold';
-                feedbackEl.textContent = activeLot.closed
-                    ? 'Este candidato ya fue resuelto.'
-                    : `Base fijada en $${activeLot.basePrice}M porque ya hay puja activa.`;
-            } else {
-                lockBadge.textContent = 'Editable antes de pujar';
-                lockBadge.className = 'px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold';
-                feedbackEl.textContent = `Base actual: $${activeLot.basePrice}M • Modifícala antes de la primera oferta`;
-            }
-
-            inputEl.disabled = locked;
-            applyBtn.disabled = locked;
-            applyBtn.className = locked
-                ? 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-500 text-xs font-black cursor-not-allowed shrink-0'
-                : 'px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition cursor-pointer shrink-0';
-
-            deltaBtns.forEach(btn => {
-                btn.disabled = locked;
-                btn.className = locked
-                    ? 'base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-black text-slate-600 cursor-not-allowed'
-                    : 'base-delta-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-slate-100 transition cursor-pointer';
-            });
-        }
-
-        function setActiveBasePrice(newBasePrice, sourceLabel = 'Ajuste manual') {
-            if (!activeLot || activeLot.closed || activeLot.hasBid) return;
-            const cleanPrice = Math.round(Number(newBasePrice));
-            if (!Number.isFinite(cleanPrice) || cleanPrice < 1) {
-                document.getElementById('auc-base-editor-feedback').textContent = 'Ingresa un precio inicial válido mayor o igual a $1M.';
-                return;
-            }
-
-            const maxPlayerBudget = Math.max(...players.map(p => p.budget));
-            if (cleanPrice > maxPlayerBudget) {
-                document.getElementById('auc-base-editor-feedback').textContent = `El precio no puede superar el presupuesto máximo ($${maxPlayerBudget}M).`;
-                return;
-            }
-
-            const prevBase = activeLot.basePrice;
-            activeLot.basePrice = cleanPrice;
-            activeLot.currentAmount = cleanPrice;
-            activeLot.candidate.basePrice = cleanPrice;
-
-            document.getElementById('auc-visual-card').innerHTML = buildMysterySilhouetteHTML(
-                activeLot.candidateNumber,
-                activeLot.basePrice,
-                activeLot.slot.code,
-                activeLot.candidate
-            );
-
-            document.getElementById('input-custom-base-price').value = String(cleanPrice);
-            document.getElementById('auc-base-editor-feedback').textContent =
-                `Precio inicial actualizado de $${prevBase}M a $${cleanPrice}M (${sourceLabel}).`;
-
-            updateBidHeaderDisplay(activeLot.basePrice, activeLot.currentAmount, false, null);
-            renderBiddersGrid();
-            refreshBasePriceEditorState();
-            renderAll();
-            pushAuctionLog(`✏️ <strong>${sourceLabel}:</strong> Precio inicial cambiado de $${prevBase}M a <strong class="text-amber-300">$${cleanPrice}M</strong>.`);
+            if (matchMeta.isHost) scheduleNextBotTurn(950);
         }
 
         function hydrateAuctionUI() {
             if (!activeLot) return;
             const { slot, candidate, candidateNumber, basePrice, currentAmount, hasBid, highestBidderId, eligiblePlayerIds, closed } = activeLot;
-            const totalCandidates = (slotQueues[slot.id] || []).length;
-            const lotNumber = getLotNumberForSlot(slot.id);
-
             document.getElementById('auc-pos-badge').textContent = slot.code;
             document.getElementById('auc-pos-title').textContent = `${slot.name} (${slot.code})`;
-            document.getElementById('auc-lot-badge').textContent = `Lote ${lotNumber}/${players.length}`;
-            document.getElementById('auc-candidate-badge').textContent = `Candidato #${candidateNumber} de ${totalCandidates}`;
-            document.getElementById('auc-eligible-pill').textContent = `${eligiblePlayerIds.length} ${eligiblePlayerIds.length === 1 ? 'habilitado' : 'habilitados'}`;
+            document.getElementById('auc-lot-badge').textContent = `Lote ${getLotNumberForSlot(slot.id)}/${players.length}`;
+            document.getElementById('auc-candidate-badge').textContent = `Candidato #${candidateNumber}`;
+            document.getElementById('auc-eligible-pill').textContent = `${eligiblePlayerIds.length} habilitados`;
             document.getElementById('input-custom-base-price').value = String(basePrice);
 
-            const autoBtn = document.getElementById('btn-toggle-auto-bots');
-            autoBtn.textContent = autoBotsEnabled ? 'Pausar Bots' : 'Activar Bots';
+            const feed = document.getElementById('auc-log-feed');
+            feed.innerHTML = logEntries.map(l => `<div class="text-slate-200 leading-snug">${l}</div>`).join('');
+            feed.scrollTop = feed.scrollHeight;
 
-            const visualCard = document.getElementById('auc-visual-card');
+            const card = document.getElementById('auc-visual-card');
+            const panel = document.getElementById('auc-reveal-panel');
             if (!closed) {
-                visualCard.innerHTML = buildMysterySilhouetteHTML(candidateNumber, basePrice, slot.code, candidate);
-                document.getElementById('auc-reveal-panel').classList.add('hidden');
-                document.getElementById('auc-action-controls').classList.remove('hidden');
-                document.getElementById('auc-status-dot').classList.remove('hidden');
-                document.getElementById('auc-status-text').textContent = autoBotsEnabled
-                    ? 'Subasta autónoma activa — Bots compitiendo en vivo'
-                    : 'Bots en pausa — Pujen, pasen o cierren con "Basta / Adjudicar"';
-
-                const feed = document.getElementById('auc-log-feed');
-                feed.innerHTML = `<div class="text-slate-300">📢 <strong>${slot.name} (${slot.code}) • Lote ${lotNumber}/${players.length}</strong> • Candidato #${candidateNumber} inicia en <strong class="text-emerald-400">$${basePrice}M</strong>.</div>`;
+                card.innerHTML = buildMysterySilhouetteHTML(candidateNumber, basePrice, slot.code, candidate);
+                panel.classList.add('hidden');
+                document.getElementById('auc-action-controls').classList.toggle('hidden', !matchMeta.isHost);
+            } else if (lastReveal) {
+                card.innerHTML = buildRevealedPlayerHTML(candidate, lastReveal.tag);
+                panel.classList.remove('hidden');
+                panel.className = 'p-4 sm:p-5 rounded-2xl border bg-emerald-500/15 border-emerald-400/60 space-y-3';
+                document.getElementById('auc-reveal-kicker').textContent = lastReveal.kicker;
+                document.getElementById('auc-reveal-headline').textContent = lastReveal.headline;
+                document.getElementById('auc-reveal-subtext').textContent = lastReveal.subtext;
+                document.getElementById('btn-next-silhouette').classList.toggle('hidden', !matchMeta.isHost);
             }
 
-            updateBidHeaderDisplay(basePrice, currentAmount, hasBid, highestBidderId);
-            renderBiddersGrid();
-            refreshBasePriceEditorState();
-        }
-
-        function updateBidHeaderDisplay(basePrice, currentAmount, hasBid, highestBidderId) {
-            document.getElementById('auc-base-hint').textContent = `Precio inicial de esta silueta: $${basePrice}M`;
+            document.getElementById('auc-base-hint').textContent = `Base: $${basePrice}M`;
             document.getElementById('auc-current-amount').textContent = `$${currentAmount}M`;
-
-            const labelEl = document.getElementById('auc-price-label');
-            const chipEl = document.getElementById('auc-leader-chip');
-
+            const chip = document.getElementById('auc-leader-chip');
             if (!hasBid || highestBidderId === null) {
-                labelEl.textContent = 'Precio Inicial';
-                chipEl.textContent = `Base $${basePrice}M • Sin ofertas aún`;
-                chipEl.className = 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-slate-800 text-slate-300';
+                chip.textContent = 'Sin ofertas aún'; chip.className = 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-slate-800 text-slate-300';
             } else {
                 const leader = players[highestBidderId];
-                labelEl.textContent = 'Puja Más Alta';
-                chipEl.textContent = `Lidera ${leader.name} con $${currentAmount}M`;
-                chipEl.className = leader.isBot
-                    ? 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-sky-500/20 border border-sky-400/50 text-sky-300'
-                    : 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-emerald-500/20 border border-emerald-400/50 text-emerald-300';
+                chip.textContent = `Lidera ${leader.name} con $${currentAmount}M`;
+                chip.className = 'inline-block px-3 py-1 rounded-lg text-xs font-black bg-emerald-500/20 border border-emerald-400/50 text-emerald-300';
             }
+
+            const locked = hasBid || closed || !matchMeta.isHost;
+            document.getElementById('input-custom-base-price').disabled = locked;
+            document.getElementById('btn-apply-custom-base').disabled = locked;
+            document.querySelectorAll('.base-delta-btn').forEach(b => b.disabled = locked);
+
+            renderBiddersGrid();
         }
 
         function renderBiddersGrid() {
-            const grid = document.getElementById('auc-bidders-grid');
-            if (!grid || !activeLot) return;
-
-            const { slot, basePrice, currentAmount, hasBid, highestBidderId, eligiblePlayerIds, passedPlayerIds, closed } = activeLot;
-            grid.innerHTML = '';
-
-            players.forEach(player => {
-                const alreadyInPosition = Boolean(player.lineup[slot.id]);
-                const hasPassed = passedPlayerIds.has(player.id);
-                const isEligible = !closed && eligiblePlayerIds.includes(player.id) && !alreadyInPosition && !hasPassed;
-                const isLeader = highestBidderId === player.id && hasBid;
-                const canTakeBase = !hasBid && player.budget >= basePrice;
-
+            const grid = document.getElementById('auc-bidders-grid'); grid.innerHTML = '';
+            if (!activeLot) return;
+            players.forEach(p => {
+                const isMe = !matchMeta.isOnline || p.id === matchMeta.myPlayerId || matchMeta.isHost;
+                const eligible = !activeLot.closed && activeLot.eligiblePlayerIds.includes(p.id) && !activeLot.passedPlayerIds.has(p.id);
                 const card = document.createElement('div');
-                card.className = `rounded-2xl p-3 border transition flex flex-col justify-between gap-2.5 ${
-                    isLeader
-                        ? 'bg-slate-900 border-amber-400 shadow-lg'
-                        : isEligible
-                            ? 'bg-slate-900/90 border-slate-700'
-                            : 'bg-slate-950/60 border-slate-800 opacity-70'
-                }`;
-
-                let statusBadge = '';
-                if (alreadyInPosition) {
-                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-bold">Ya tiene ${slot.code}</span>`;
-                } else if (isLeader) {
-                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black">Líder</span>`;
-                } else if (hasPassed) {
-                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-black">Pasó</span>`;
-                } else if (player.isBot) {
-                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-black">BOT DT</span>`;
-                } else {
-                    statusBadge = `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-black">REAL</span>`;
+                card.className = `rounded-2xl p-3 border ${activeLot.highestBidderId === p.id && activeLot.hasBid ? 'bg-slate-900 border-amber-400' : 'bg-slate-900/90 border-slate-700'} space-y-2`;
+                card.innerHTML = `<div class="flex justify-between"><span class="text-xs font-black text-white">${p.name}</span><span class="text-xs font-bold text-emerald-400">$${p.budget}M</span></div>`;
+                if (!p.isBot && eligible && isMe) {
+                    const wrap = document.createElement('div'); wrap.className = 'space-y-1.5';
+                    if (!activeLot.hasBid) {
+                        const baseBtn = document.createElement('button'); baseBtn.type = 'button';
+                        baseBtn.className = 'w-full py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black cursor-pointer';
+                        baseBtn.textContent = `Tomar base ($${activeLot.basePrice}M)`;
+                        baseBtn.onclick = async () => {
+                            if (p.budget < activeLot.basePrice) return;
+                            activeLot.currentAmount = activeLot.basePrice; activeLot.hasBid = true; activeLot.highestBidderId = p.id;
+                            await commitMatchState(`💰 <strong>${p.name}</strong> tomó la base de <strong class="text-emerald-300">$${activeLot.basePrice}M</strong>.`);
+                            renderAll(); hydrateAuctionUI();
+                        };
+                        wrap.appendChild(baseBtn);
+                    }
+                    const row = document.createElement('div'); row.className = 'grid grid-cols-3 gap-1';
+                    [10, 25, 50].forEach(inc => {
+                        const b = document.createElement('button'); b.type = 'button';
+                        b.className = 'py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-black cursor-pointer';
+                        b.textContent = `+$${inc}M`;
+                        b.onclick = async () => {
+                            const next = (activeLot.hasBid ? activeLot.currentAmount : activeLot.basePrice) + inc;
+                            if (p.budget < next) return;
+                            activeLot.currentAmount = next; activeLot.hasBid = true; activeLot.highestBidderId = p.id;
+                            await commitMatchState(`💰 <strong>${p.name}</strong> ofertó <strong class="text-amber-300">$${next}M</strong>.`);
+                            renderAll(); hydrateAuctionUI();
+                        };
+                        row.appendChild(b);
+                    });
+                    wrap.appendChild(row);
+                    const passBtn = document.createElement('button'); passBtn.type = 'button';
+                    passBtn.className = 'w-full py-1.5 rounded-xl bg-slate-950 border border-rose-500/40 text-rose-200 text-[11px] font-black cursor-pointer';
+                    passBtn.textContent = 'Pasar';
+                    passBtn.onclick = async () => {
+                        activeLot.passedPlayerIds.add(p.id);
+                        await commitMatchState(`⏭️ <strong>${p.name}</strong> pasó.`);
+                        if (matchMeta.isHost && activeLot.eligiblePlayerIds.every(id => activeLot.passedPlayerIds.has(id))) {
+                            if (activeLot.hasBid && activeLot.highestBidderId !== null) await closeAuctionWithBasta('Todos pasaron');
+                            else await revealSkippedPlayer('Todos pasaron sin ofertas');
+                        } else {
+                            await commitMatchState();
+                        }
+                        renderAll(); hydrateAuctionUI();
+                    };
+                    wrap.appendChild(passBtn);
+                    card.appendChild(wrap);
                 }
-
-                card.innerHTML = `
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-xs sm:text-sm font-black text-white truncate">${player.name}</span>
-                                ${statusBadge}
-                            </div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">
-                                Presupuesto: <strong class="text-white">$${player.budget}M</strong>
-                            </p>
-                        </div>
-                    </div>
-                `;
-
-                if (player.isBot) {
-                    const botMsg = document.createElement('p');
-                    botMsg.className = 'text-[11px] text-sky-200/90 bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5';
-                    if (alreadyInPosition) botMsg.textContent = `Ya fichó en ${slot.code}.`;
-                    else if (hasPassed) botMsg.textContent = 'Pasó en este lote.';
-                    else if (isLeader) botMsg.textContent = 'Liderando la puja actual.';
-                    else botMsg.textContent = `Tope estimado: $${getBotMaxValuation(player, slot, basePrice)}M`;
-                    card.appendChild(botMsg);
-                    grid.appendChild(card);
-                    return;
-                }
-
-                if (!isEligible) {
-                    const msg = document.createElement('p');
-                    msg.className = 'text-[11px] text-slate-400 bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5';
-                    msg.textContent = alreadyInPosition
-                        ? `Ya fichó en ${slot.code}.`
-                        : (hasPassed ? 'Pasó en este lote.' : 'Lote cerrado.');
-                    card.appendChild(msg);
-                    grid.appendChild(card);
-                    return;
-                }
-
-                const controlsWrap = document.createElement('div');
-                controlsWrap.className = 'space-y-1.5';
-
-                if (!hasBid) {
-                    const btnBase = document.createElement('button');
-                    btnBase.type = 'button';
-                    btnBase.disabled = !canTakeBase;
-                    btnBase.className = `w-full py-1.5 px-2.5 rounded-xl text-[11px] font-black transition cursor-pointer ${
-                        canTakeBase
-                            ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-                            : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                    }`;
-                    btnBase.textContent = `Tomar base ($${basePrice}M)`;
-                    btnBase.addEventListener('click', () => handlePlayerBid(player.id, 0, true));
-                    controlsWrap.appendChild(btnBase);
-                }
-
-                const incRow = document.createElement('div');
-                incRow.className = 'grid grid-cols-3 gap-1';
-                [10, 25, 50].forEach(inc => {
-                    const targetPrice = hasBid ? currentAmount + inc : basePrice + inc;
-                    const canAfford = player.budget >= targetPrice;
-                    const btnInc = document.createElement('button');
-                    btnInc.type = 'button';
-                    btnInc.disabled = !canAfford;
-                    btnInc.className = `py-1.5 px-1 rounded-lg text-[10px] font-black border transition cursor-pointer ${
-                        canAfford
-                            ? 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-white'
-                            : 'bg-slate-950 border-slate-800 text-slate-600 cursor-not-allowed'
-                    }`;
-                    btnInc.textContent = `+$${inc}M`;
-                    btnInc.addEventListener('click', () => handlePlayerBid(player.id, inc, false));
-                    incRow.appendChild(btnInc);
-                });
-                controlsWrap.appendChild(incRow);
-
-                const btnPass = document.createElement('button');
-                btnPass.type = 'button';
-                btnPass.className = 'w-full py-1.5 px-2.5 rounded-xl bg-slate-950 hover:bg-rose-950/60 border border-rose-500/40 text-rose-200 text-[11px] font-black transition cursor-pointer';
-                btnPass.textContent = 'Pasar';
-                btnPass.addEventListener('click', () => handleHumanPass(player.id));
-                controlsWrap.appendChild(btnPass);
-
-                card.appendChild(controlsWrap);
                 grid.appendChild(card);
             });
         }
 
-        function handlePlayerBid(playerId, increment, takeBaseDirectly) {
-            if (!activeLot || activeLot.closed) return;
-            const player = players[playerId];
-            if (!player || !activeLot.eligiblePlayerIds.includes(playerId)) return;
-            if (activeLot.passedPlayerIds.has(playerId)) return;
-
-            const nextAmount = takeBaseDirectly
-                ? activeLot.basePrice
-                : (activeLot.hasBid ? activeLot.currentAmount + increment : activeLot.basePrice + increment);
-
-            if (nextAmount < activeLot.basePrice) return;
-            if (activeLot.hasBid && nextAmount <= activeLot.currentAmount) return;
-            if (player.budget < nextAmount) return;
-
-            activeLot.currentAmount = nextAmount;
-            activeLot.hasBid = true;
-            activeLot.highestBidderId = player.id;
-
-            updateBidHeaderDisplay(activeLot.basePrice, activeLot.currentAmount, true, player.id);
-            renderBiddersGrid();
-            refreshBasePriceEditorState();
-            pushAuctionLog(`💰 <strong>${player.name}</strong> ofertó <strong class="text-amber-300">$${nextAmount}M</strong>.`);
-            scheduleNextBotTurn(750);
+        async function revealSkippedPlayer(reason) {
+            if (!matchMeta.isHost || !activeLot || activeLot.closed) return;
+            stopBotLoop(); activeLot.closed = true;
+            slotCursors[activeLot.slot.id] = (slotCursors[activeLot.slot.id] || 0) + 1;
+            lastReveal = { tag: `Base $${activeLot.basePrice}M`, kicker: reason, headline: `Era ${activeLot.candidate.name}`, subtext: `${activeLot.candidate.club} • ${activeLot.candidate.country}` };
+            await commitMatchState(`😬 Era <strong>${activeLot.candidate.name}</strong> (${reason}).`);
+            renderAll(); hydrateAuctionUI();
         }
 
-        function moveCursorToNextCandidateInSlot(slot) {
-            const queue = slotQueues[slot.id] || [];
-            const cur = slotCursors[slot.id] || 0;
-            if (cur + 1 < queue.length) {
-                slotCursors[slot.id] = cur + 1;
-                return true;
-            }
-            const extra = pullExtraUniqueCandidate(slot);
-            if (extra) {
-                queue.push(extra);
-                slotCursors[slot.id] = queue.length - 1;
-                return true;
-            }
-            return false;
-        }
-
-        function revealSkippedPlayer(reasonPrefix) {
-            if (!activeLot || activeLot.closed) return;
+        async function closeAuctionWithBasta(reason) {
+            if (!matchMeta.isHost || !activeLot || activeLot.closed) return;
             stopBotLoop();
+            if (!activeLot.hasBid || activeLot.highestBidderId === null) { await revealSkippedPlayer('Sin ofertas'); return; }
             activeLot.closed = true;
-
-            const { slot, candidate, basePrice } = activeLot;
-            const hasNext = moveCursorToNextCandidateInSlot(slot);
-
-            document.getElementById('auc-status-dot').classList.add('hidden');
-            document.getElementById('auc-status-text').textContent = 'Jugador salteado — Identidad revelada';
-            document.getElementById('auc-action-controls').classList.add('hidden');
-            refreshBasePriceEditorState();
-
-            document.getElementById('auc-visual-card').innerHTML = buildRevealedPlayerHTML(candidate, `Base $${basePrice}M`);
-
-            const panel = document.getElementById('auc-reveal-panel');
-            panel.classList.remove('hidden');
-            panel.className = 'p-4 sm:p-5 rounded-2xl border bg-amber-500/15 border-amber-400/60 space-y-3';
-
-            const kicker = document.getElementById('auc-reveal-kicker');
-            kicker.className = 'text-xs font-black uppercase tracking-wider text-amber-300';
-            kicker.textContent = `¡Uh, lo que nos perdimos! • ${reasonPrefix}`;
-
-            document.getElementById('auc-reveal-headline').textContent = `Era ${candidate.name} (${slot.code})`;
-            document.getElementById('auc-reveal-subtext').textContent =
-                `${candidate.club} (${candidate.country}) • Precio inicial: $${basePrice}M.`;
-
-            const nextBtn = document.getElementById('btn-next-silhouette');
-            if (hasNext) {
-                const nextNum = (slotCursors[slot.id] || 0) + 1;
-                nextBtn.textContent = `Siguiente silueta (${slot.code} #${nextNum}) →`;
-            } else {
-                nextBtn.textContent = 'Siguiente posición →';
-            }
-
-            pushAuctionLog(`😬 <strong>¡Uh, lo que nos perdimos!</strong> Era <strong>${candidate.name}</strong> (${candidate.club}, base $${basePrice}M).`);
-            renderBiddersGrid();
-            renderAll();
+            const winner = players[activeLot.highestBidderId];
+            winner.budget -= activeLot.currentAmount;
+            winner.lineup[activeLot.slot.id] = { ...activeLot.candidate, paidPrice: activeLot.currentAmount };
+            slotCursors[activeLot.slot.id] = (slotCursors[activeLot.slot.id] || 0) + 1;
+            advanceSlotIfAllFilled(activeLot.slot.id);
+            lastReveal = { tag: `Fichado $${activeLot.currentAmount}M`, kicker: `${reason} • Ganó ${winner.name}`, headline: `${activeLot.candidate.name} ficha por ${winner.name} ($${activeLot.currentAmount}M)`, subtext: `${activeLot.candidate.club} • ${activeLot.candidate.country}` };
+            await commitMatchState(`🏆 <strong>${activeLot.candidate.name}</strong> fichó por <strong>${winner.name}</strong> ($${activeLot.currentAmount}M).`);
+            renderAll(); hydrateAuctionUI();
         }
 
-        function closeAuctionWithBasta(closeReason = 'Basta / Adjudicar') {
-            if (!activeLot || activeLot.closed) return;
-            stopBotLoop();
-
-            if (!activeLot.hasBid || activeLot.highestBidderId === null) {
-                revealSkippedPlayer('Cerrado sin ofertas');
-                return;
-            }
-
-            activeLot.closed = true;
-
-            const { slot, candidate, currentAmount, highestBidderId } = activeLot;
-            const winner = players[highestBidderId];
-
-            winner.budget -= currentAmount;
-            winner.lineup[slot.id] = {
-                ...candidate,
-                imageUrl: getPlayerImageUrl(candidate.id, candidate.imageUrl),
-                paidPrice: currentAmount
-            };
-
-            moveCursorToNextCandidateInSlot(slot);
-            advanceSlotIfAllFilled(slot.id);
-
-            document.getElementById('auc-status-dot').classList.add('hidden');
-            document.getElementById('auc-status-text').textContent = `${closeReason} — ¡Jugador revelado!`;
-            document.getElementById('auc-action-controls').classList.add('hidden');
-            refreshBasePriceEditorState();
-
-            document.getElementById('auc-visual-card').innerHTML = buildRevealedPlayerHTML(candidate, `Fichado $${currentAmount}M`);
-
-            const panel = document.getElementById('auc-reveal-panel');
-            panel.classList.remove('hidden');
-            panel.className = 'p-4 sm:p-5 rounded-2xl border bg-emerald-500/15 border-emerald-400/60 space-y-3';
-
-            const kicker = document.getElementById('auc-reveal-kicker');
-            kicker.className = 'text-xs font-black uppercase tracking-wider text-emerald-300';
-            kicker.textContent = `${closeReason} • Ganó ${winner.name}`;
-
-            document.getElementById('auc-reveal-headline').textContent =
-                `${candidate.name} ficha por ${winner.name} ($${currentAmount}M)`;
-            document.getElementById('auc-reveal-subtext').textContent =
-                `${candidate.club} (${candidate.country}) • Posición ${slot.code}. ${winner.name} queda bloqueado en ${slot.code} para los lotes restantes de este puesto.`;
-
-            document.getElementById('btn-next-silhouette').textContent =
-                currentSlotIndex >= TACTICAL_SLOTS.length ? 'Ver resumen y empezar torneo →' : 'Siguiente silueta →';
-
-            pushAuctionLog(`🏆 <strong>${closeReason}:</strong> <strong>${candidate.name}</strong> fichó por <strong>${winner.name}</strong> por <strong class="text-emerald-300">$${currentAmount}M</strong>.`);
-            renderBiddersGrid();
-            renderAll();
-        }
-
-        function handleNextSilhouetteClick() {
-            activeLot = null;
-
+        async function handleNextSilhouetteClick() {
+            if (!matchMeta.isHost) return;
+            activeLot = null; lastReveal = null;
             if (currentSlotIndex >= TACTICAL_SLOTS.length) {
-                hideModal('auction-modal');
+                await commitMatchState();
+                document.getElementById('auction-modal').classList.add('hidden');
                 openSummaryModal();
                 return;
             }
-
-            openAuctionModal();
+            const slot = TACTICAL_SLOTS[currentSlotIndex];
+            const cursor = slotCursors[slot.id] || 0;
+            const queue = slotQueues[slot.id] || [];
+            const cand = queue[cursor % queue.length];
+            activeLot = {
+                slot, candidate: cand, candidateNumber: cursor + 1,
+                basePrice: cand.basePrice, currentAmount: cand.basePrice,
+                hasBid: false, highestBidderId: null,
+                eligiblePlayerIds: getEligiblePlayerIds(slot.id),
+                passedPlayerIds: new Set(), closed: false
+            };
+            await commitMatchState(`📢 Siguiente: <strong>${cand.name}</strong> (${slot.code}) • Base $${cand.basePrice}M.`);
+            renderAll(); hydrateAuctionUI();
+            scheduleNextBotTurn(950);
         }
 
-        function hideModal(modalId) {
-            if (modalId === 'auction-modal') stopBotLoop();
-            if (modalId === 'summary-modal') clearAutoRedirect();
-            const modal = document.getElementById(modalId);
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        function persistAuctionForTournament() {
+            const seed = {
+                roomId: matchMeta.roomId, mode: matchMeta.mode, finishedAt: Date.now(),
+                participants: players.map(p => ({
+                    id: `team-${p.id}`, name: p.name, isBot: p.isBot, role: p.role,
+                    budgetRemaining: p.budget,
+                    spent: Object.values(p.lineup).reduce((s, i) => s + (i.paidPrice || 0), 0),
+                    signedCount: Object.keys(p.lineup).length
+                }))
+            };
+            try { localStorage.setItem(TOURNAMENT_SEED_KEY, JSON.stringify(seed)); } catch {}
         }
 
-        function renderPlayerUrlEditorList() {
-            const listEl = document.getElementById('player-url-list');
-            if (!listEl) return;
+        function goToTournament() {
+            clearAutoRedirect(); persistAuctionForTournament();
+            window.location.href = `torneo.html?fromAuction=1&room=${encodeURIComponent(matchMeta.roomId)}&mode=${encodeURIComponent(matchMeta.mode)}`;
+        }
 
-            const poolFilter = document.getElementById('select-url-pool-filter').value;
-            const query = (document.getElementById('input-url-search').value || '').trim().toLowerCase();
-
-            const entries = [];
-            Object.keys(PLAYER_POOLS).forEach(poolKey => {
-                if (poolFilter !== 'ALL' && poolFilter !== poolKey) return;
-                PLAYER_POOLS[poolKey].forEach(p => {
-                    if (query && !p.name.toLowerCase().includes(query) && !p.id.toLowerCase().includes(query)) {
-                        return;
-                    }
-                    entries.push({ poolKey, ...p });
-                });
+        function openSummaryModal() {
+            const c = document.getElementById('summary-content'); c.innerHTML = '';
+            players.forEach(p => {
+                const col = document.createElement('div'); col.className = 'rounded-2xl bg-slate-950 border border-slate-800 p-3 space-y-1.5';
+                col.innerHTML = `<h4 class="text-xs font-black text-white">${p.name}</h4>` + TACTICAL_SLOTS.map(s => {
+                    const it = p.lineup[s.id];
+                    return `<div class="flex justify-between text-[11px]"><span class="text-slate-400">${s.code}</span><span class="truncate mx-1">${it ? it.name : 'Vacante'}</span><span class="text-emerald-400">${it ? `$${it.paidPrice}M` : '—'}</span></div>`;
+                }).join('');
+                c.appendChild(col);
             });
-
-            if (entries.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">No hay futbolistas que coincidan con el filtro.</p>`;
-                return;
-            }
-
-            listEl.innerHTML = entries.map(item => {
-                const currentUrl = getPlayerImageUrl(item.id, item.imageUrl);
-                return `
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2 rounded-xl bg-slate-900 border border-slate-800">
-                        <div class="flex items-center gap-2 sm:w-52 shrink-0 min-w-0">
-                            <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 text-[10px] font-black">${item.poolKey}</span>
-                            <div class="min-w-0">
-                                <p class="text-xs font-black text-white truncate">${item.name}</p>
-                                <p class="text-[10px] text-slate-400 truncate">${item.id}</p>
-                            </div>
-                        </div>
-                        <input type="url" data-player-url-id="${escapeAttr(item.id)}" value="${escapeAttr(currentUrl)}"
-                            placeholder="https://.../jugador.png"
-                            class="flex-1 min-w-0 bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
-                        <button type="button" data-clear-url-id="${escapeAttr(item.id)}"
-                            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 cursor-pointer shrink-0">
-                            Borrar
-                        </button>
-                    </div>
-                `;
-            }).join('');
-
-            listEl.querySelectorAll('input[data-player-url-id]').forEach(input => {
-                input.addEventListener('change', (e) => {
-                    const id = e.target.getAttribute('data-player-url-id');
-                    setPlayerImageUrl(id, e.target.value);
-                });
-            });
-
-            listEl.querySelectorAll('button[data-clear-url-id]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const id = btn.getAttribute('data-clear-url-id');
-                    setPlayerImageUrl(id, '');
-                    renderPlayerUrlEditorList();
-                });
-            });
-        }
-
-        function openSetupModal(focusPlayerId = null) {
-            document.getElementById('input-budget-select').value = String(initialBudget);
-            updateUrlCounterLabel();
-            renderPlayerUrlEditorList();
-
-            const modal = document.getElementById('setup-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            if (focusPlayerId) {
-                const searchInput = document.getElementById('input-url-search');
-                searchInput.value = focusPlayerId;
-                renderPlayerUrlEditorList();
-                const target = modal.querySelector(`input[data-player-url-id="${focusPlayerId}"]`);
-                if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    target.focus();
-                }
-            }
-        }
-
-        function collectUrlInputsFromModal() {
-            const inputs = document.querySelectorAll('#player-url-list input[data-player-url-id]');
-            inputs.forEach(input => {
-                const id = input.getAttribute('data-player-url-id');
-                setPlayerImageUrl(id, input.value);
-            });
-        }
-
-        function startNewMatch(openAuctionRightAway = false) {
-            stopBotLoop();
-            clearAutoRedirect();
-            players = players.map(p => ({
-                ...p,
-                budget: initialBudget,
-                lineup: {}
-            }));
-            viewingPlayerId = 0;
-            currentSlotIndex = 0;
-            activeLot = null;
-
-            buildMatchQueues();
-            hideModal('summary-modal');
-            renderAll();
-
-            if (openAuctionRightAway) {
-                openAuctionModal();
-            }
-        }
-
-        function renderPlayersCardsGrid() {
-            const grid = document.getElementById('players-cards-grid');
-            if (!grid) return;
-            grid.innerHTML = '';
-
-            players.forEach((p, idx) => {
-                const count = Object.keys(p.lineup).length;
-                const active = viewingPlayerId === idx;
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = `rounded-2xl p-3 border text-left transition flex items-center justify-between gap-2 cursor-pointer ${
-                    active
-                        ? 'bg-slate-900/95 border-emerald-500/70'
-                        : 'bg-slate-900/55 border-slate-800 hover:border-slate-600'
-                }`;
-                card.innerHTML = `
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="px-1.5 py-0.5 rounded text-[9px] font-black ${
-                                p.isBot ? 'bg-sky-500/20 text-sky-300' : 'bg-emerald-500/20 text-emerald-300'
-                            }">${p.isBot ? 'BOT DT' : 'REAL'}</span>
-                            <span class="text-xs sm:text-sm font-black text-white truncate">${p.name}</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-0.5">${count}/11 fichados</p>
-                    </div>
-                    <span class="text-xs sm:text-sm font-black ${p.isBot ? 'text-sky-400' : 'text-emerald-400'} shrink-0">
-                        $${p.budget.toLocaleString()}M
-                    </span>
-                `;
-                card.addEventListener('click', () => {
-                    viewingPlayerId = idx;
-                    renderAll();
-                });
-                grid.appendChild(card);
-            });
-        }
-
-        function renderPitchSlots() {
-            const layer = document.getElementById('pitch-slots-layer');
-            if (!layer) return;
-            layer.innerHTML = '';
-
-            const owner = players[viewingPlayerId] || players[0];
-
-            TACTICAL_SLOTS.forEach((slot, idx) => {
-                const signedPlayer = owner.lineup[slot.id];
-                const isCurrentTurn = idx === currentSlotIndex && currentSlotIndex < TACTICAL_SLOTS.length;
-
-                const node = document.createElement('button');
-                node.type = 'button';
-                node.style.left = `${slot.x}%`;
-                node.style.top = `${slot.y}%`;
-                node.className = `
-                    -translate-x-1/2 -translate-y-1/2 absolute z-10
-                    w-16 sm:w-20 md:w-24 rounded-xl p-1.5 text-center transition cursor-pointer
-                    flex flex-col items-center justify-center shadow-lg
-                    ${signedPlayer
-                        ? 'bg-slate-950/95 border-2 border-emerald-400 text-white'
-                        : isCurrentTurn
-                            ? 'bg-slate-900/95 border-2 border-amber-400 text-amber-200 ring-2 ring-amber-400/40'
-                            : 'bg-slate-950/80 border border-white/35 text-slate-200 hover:border-emerald-300'
-                    }
-                `;
-
-                if (signedPlayer) {
-                    const imgUrl = getPlayerImageUrl(signedPlayer.id, signedPlayer.imageUrl);
-                    const miniThumb = isValidHttpUrl(imgUrl)
-                        ? `<img src="${escapeAttr(imgUrl)}" alt="${escapeAttr(signedPlayer.name)}" class="player-cutout-img w-7 h-7 rounded-md bg-slate-900 my-0.5">`
-                        : '';
-                    node.innerHTML = `
-                        <span class="px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 text-[9px] font-black">${slot.code}</span>
-                        ${miniThumb}
-                        <span class="text-[10px] sm:text-xs font-black text-white leading-tight mt-0.5 line-clamp-1 w-full">${signedPlayer.name}</span>
-                        <span class="text-[9px] sm:text-[10px] font-extrabold text-emerald-300">$${signedPlayer.paidPrice}M</span>
-                    `;
-                } else {
-                    node.innerHTML = `
-                        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 text-[9px] font-black">${slot.code}</span>
-                        <span class="w-6 h-6 rounded-full bg-slate-800 border border-slate-600 text-xs font-black flex items-center justify-center my-0.5">?</span>
-                        <span class="text-[9px] font-bold text-slate-300">${isCurrentTurn ? 'En subasta' : 'Vacante'}</span>
-                    `;
-                }
-
-                node.addEventListener('click', () => {
-                    const isSlotDone = players.every(p => Boolean(p.lineup[slot.id]));
-                    if (!isSlotDone && (!activeLot || activeLot.closed)) {
-                        currentSlotIndex = idx;
-                        activeLot = null;
-                    }
-                    openAuctionModal();
-                });
-
-                layer.appendChild(node);
-            });
+            persistAuctionForTournament();
+            const m = document.getElementById('summary-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
 
         function renderAll() {
             const viewed = players[viewingPlayerId] || players[0];
-            renderPlayersCardsGrid();
-
             document.getElementById('pitch-owner-title').textContent = `Cancha de ${viewed.name} (4-3-3)`;
+            const grid = document.getElementById('players-cards-grid'); grid.innerHTML = '';
+            players.forEach((p, idx) => {
+                const btn = document.createElement('button'); btn.type = 'button';
+                btn.className = `rounded-2xl p-3 border text-left flex justify-between cursor-pointer ${viewingPlayerId === idx ? 'bg-slate-900 border-emerald-500' : 'bg-slate-900/60 border-slate-800'}`;
+                btn.innerHTML = `<div><span class="text-xs font-black text-white">${p.name}</span><p class="text-[11px] text-slate-400">${Object.keys(p.lineup).length}/11</p></div><span class="text-xs font-black text-emerald-400">$${p.budget}M</span>`;
+                btn.onclick = () => { viewingPlayerId = idx; renderAll(); }; grid.appendChild(btn);
+            });
 
-            const totalSlots = TACTICAL_SLOTS.length;
-            if (currentSlotIndex < totalSlots) {
-                const slot = TACTICAL_SLOTS[currentSlotIndex];
-                const candNum = (slotCursors[slot.id] || 0) + 1;
-                const lotNum = getLotNumberForSlot(slot.id);
-                const queue = slotQueues[slot.id] || [];
-                const currentCand = queue[slotCursors[slot.id] || 0];
-                const baseVal = activeLot && !activeLot.closed
-                    ? activeLot.basePrice
-                    : (currentCand ? currentCand.basePrice : pickVariedBasePrice(null));
-
-                document.getElementById('header-progress-pill').textContent =
-                    `Posición ${currentSlotIndex + 1}/${totalSlots} • ${slot.code} • Lote ${lotNum}/${players.length} • Base $${baseVal}M`;
-                document.getElementById('sidebar-slot-counter').textContent = `${currentSlotIndex + 1} / ${totalSlots}`;
-                document.getElementById('sidebar-current-pos-name').textContent = `${slot.name} (${slot.code})`;
-                document.getElementById('sidebar-base-price').textContent = `Base $${baseVal}M`;
-                document.getElementById('sidebar-pool-info').textContent =
-                    `Lote ${lotNum}/${players.length} • Candidato #${candNum} • Sin repetición`;
-
-                const anySigned = players.some(p => Object.keys(p.lineup).length > 0);
-                document.getElementById('btn-open-auction-top').textContent =
-                    (currentSlotIndex === 0 && !anySigned && !activeLot) ? 'Iniciar Subasta' : 'Continuar Subasta';
-            } else {
-                document.getElementById('header-progress-pill').textContent = '11/11 posiciones completadas';
-                document.getElementById('sidebar-slot-counter').textContent = '11 / 11';
-                document.getElementById('sidebar-current-pos-name').textContent = 'Alineación Completa';
-                document.getElementById('sidebar-base-price').textContent = 'Listo';
-                document.getElementById('sidebar-pool-info').textContent = 'Todos los jugadores completaron su 4-3-3.';
-                document.getElementById('btn-open-auction-top').textContent = 'Ver Resumen';
-            }
-
-            document.getElementById('sidebar-roster-title').textContent = `Plantilla • ${viewed.name}`;
-            const spent = Object.values(viewed.lineup).reduce((acc, item) => acc + (item.paidPrice || 0), 0);
-            document.getElementById('sidebar-spent-total').textContent = `Gastado: $${spent}M`;
-
-            const rosterList = document.getElementById('sidebar-roster-list');
-            rosterList.innerHTML = '';
-            TACTICAL_SLOTS.forEach(slot => {
+            const layer = document.getElementById('pitch-slots-layer'); layer.innerHTML = '';
+            TACTICAL_SLOTS.forEach((slot, idx) => {
                 const signed = viewed.lineup[slot.id];
-                const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800/90 text-xs';
-                row.innerHTML = `
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-black text-[10px] shrink-0">${slot.code}</span>
-                        <span class="font-bold ${signed ? 'text-white' : 'text-slate-500'} truncate">
-                            ${signed ? signed.name : 'Sin fichar'}
-                        </span>
-                    </div>
-                    <span class="font-extrabold ${signed ? 'text-emerald-400' : 'text-slate-600'} shrink-0">
-                        ${signed ? `$${signed.paidPrice}M` : '—'}
-                    </span>
-                `;
-                rosterList.appendChild(row);
+                const node = document.createElement('button'); node.type = 'button';
+                node.style.left = `${slot.x}%`; node.style.top = `${slot.y}%`;
+                node.className = `-translate-x-1/2 -translate-y-1/2 absolute z-10 w-16 sm:w-20 rounded-xl p-1.5 text-center cursor-pointer flex flex-col items-center ${signed ? 'bg-slate-950 border-2 border-emerald-400 text-white' : 'bg-slate-950/80 border border-white/35 text-slate-200'}`;
+                node.innerHTML = signed
+                    ? `<span class="px-1.5 rounded bg-emerald-500 text-slate-950 text-[9px] font-black">${slot.code}</span><span class="text-[10px] font-black truncate w-full">${signed.name}</span><span class="text-[9px] text-emerald-300">$${signed.paidPrice}M</span>`
+                    : `<span class="px-1.5 rounded bg-slate-800 text-amber-300 text-[9px] font-black">${slot.code}</span><span class="text-[9px] mt-0.5">Vacante</span>`;
+                node.onclick = () => { if (matchMeta.isHost && (!activeLot || activeLot.closed)) currentSlotIndex = idx; openAuctionModal(); };
+                layer.appendChild(node);
             });
 
-            renderPitchSlots();
-        }
-
-        function buildTournamentSeedPayload() {
-            const participants = players.map(p => {
-                const lineupArray = TACTICAL_SLOTS.map(slot => {
-                    const signed = p.lineup[slot.id];
-                    return signed ? {
-                        slotId: slot.id,
-                        code: slot.code,
-                        id: signed.id,
-                        name: signed.name,
-                        club: signed.club,
-                        paidPrice: signed.paidPrice || 0
-                    } : null;
-                }).filter(Boolean);
-
-                const spent = lineupArray.reduce((acc, item) => acc + (item.paidPrice || 0), 0);
-
-                return {
-                    id: `team-${p.id}`,
-                    name: p.name,
-                    isBot: Boolean(p.isBot),
-                    role: p.role || (p.isBot ? 'DT Bot' : 'Real'),
-                    budgetRemaining: p.budget,
-                    spent,
-                    signedCount: lineupArray.length,
-                    lineup: lineupArray
-                };
+            const list = document.getElementById('sidebar-roster-list'); list.innerHTML = '';
+            TACTICAL_SLOTS.forEach(slot => {
+                const s = viewed.lineup[slot.id];
+                list.innerHTML += `<div class="flex justify-between px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs"><span><strong class="text-amber-300 mr-1">${slot.code}</strong>${s ? s.name : 'Sin fichar'}</span><span class="text-emerald-400">${s ? `$${s.paidPrice}M` : '—'}</span></div>`;
             });
-
-            return {
-                roomId: matchMeta.roomId,
-                mode: matchMeta.mode,
-                botDifficulty: matchMeta.botDifficulty,
-                finishedAt: Date.now(),
-                participants
-            };
+            const slot = TACTICAL_SLOTS[Math.min(10, currentSlotIndex)];
+            document.getElementById('sidebar-slot-counter').textContent = `${Math.min(11, currentSlotIndex + 1)} / 11`;
+            document.getElementById('sidebar-current-pos-name').textContent = `${slot.name} (${slot.code})`;
+            document.getElementById('header-progress-pill').textContent = `Posición ${Math.min(11, currentSlotIndex + 1)}/11 • ${slot.code}`;
         }
 
-        function persistAuctionForTournament() {
-            const seed = buildTournamentSeedPayload();
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            matchMeta.roomId = (params.get('room') || 'LOCAL').trim().toUpperCase();
+            matchMeta.mode = params.get('mode') || 'Actual';
+            matchMeta.isOnline = matchMeta.roomId !== 'LOCAL';
+            matchMeta.isHost = sessionStorage.getItem('subasta_433_role') === 'guest' ? false : true;
             try {
-                localStorage.setItem(TOURNAMENT_SEED_KEY, JSON.stringify(seed));
-                const rawLobby = localStorage.getItem(LOBBY_STORAGE_KEY);
-                const lobbyObj = rawLobby ? JSON.parse(rawLobby) : {};
-                localStorage.setItem(LOBBY_STORAGE_KEY, JSON.stringify({
-                    ...lobbyObj,
-                    roomId: matchMeta.roomId,
-                    mode: matchMeta.mode,
-                    botDifficulty: matchMeta.botDifficulty,
-                    participants: seed.participants.map(p => ({
-                        id: p.id,
-                        name: p.name,
-                        isBot: p.isBot,
-                        role: p.role
-                    }))
-                }));
-            } catch {
-                // Ignorar si el almacenamiento está restringido
-            }
-            return seed;
-        }
-
-        function goToTournament() {
-            clearAutoRedirect();
-            persistAuctionForTournament();
-            const url = `torneo.html?fromAuction=1&room=${encodeURIComponent(matchMeta.roomId)}&mode=${encodeURIComponent(matchMeta.mode)}`;
-            window.location.href = url;
-        }
-
-        function openSummaryModal() {
-            const container = document.getElementById('summary-content');
-            container.innerHTML = '';
-
-            players.forEach(player => {
-                const spent = Object.values(player.lineup).reduce((sum, item) => sum + (item.paidPrice || 0), 0);
-                const col = document.createElement('div');
-                col.className = 'rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2';
-
-                let rowsHtml = '';
-                TACTICAL_SLOTS.forEach(slot => {
-                    const item = player.lineup[slot.id];
-                    rowsHtml += `
-                        <div class="flex items-center justify-between text-[11px] py-1 border-b border-slate-800/70 last:border-none">
-                            <span class="text-slate-400 font-bold">${slot.code}</span>
-                            <span class="font-bold text-white truncate mx-2">${item ? item.name : 'Vacante'}</span>
-                            <span class="font-extrabold text-emerald-400">${item ? `$${item.paidPrice}M` : '—'}</span>
-                        </div>
-                    `;
-                });
-
-                col.innerHTML = `
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <div class="min-w-0">
-                            <h4 class="text-xs sm:text-sm font-black text-white truncate">${player.name}</h4>
-                            <p class="text-[10px] text-slate-400">Resta: $${player.budget}M • Gastado: $${spent}M</p>
-                        </div>
-                        <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-black">
-                            ${Object.keys(player.lineup).length}/11
-                        </span>
-                    </div>
-                    <div>${rowsHtml}</div>
-                `;
-                container.appendChild(col);
-            });
-
-            persistAuctionForTournament();
-
-            const allComplete = players.every(p => Object.keys(p.lineup).length >= TACTICAL_SLOTS.length);
-            clearAutoRedirect();
-            if (allComplete) {
-                const kicker = document.createElement('p');
-                kicker.id = 'tournament-autostart-note';
-                kicker.className = 'col-span-full text-center text-xs font-black text-amber-300 bg-amber-500/10 border border-amber-400/40 rounded-xl py-2';
-                kicker.textContent = '¡Subasta terminada! Empezando el Torneo de Penales en 3 segundos...';
-                container.prepend(kicker);
-                autoRedirectTimerId = setTimeout(() => {
-                    goToTournament();
-                }, 3000);
-            }
-
-            const modal = document.getElementById('summary-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function bindAllEvents() {
-            document.getElementById('btn-open-auction-top').addEventListener('click', openAuctionModal);
-            document.getElementById('btn-open-auction-pitch').addEventListener('click', openAuctionModal);
-            document.getElementById('btn-open-auction-sidebar').addEventListener('click', openAuctionModal);
-
-            document.getElementById('btn-close-auction-modal').addEventListener('click', () => hideModal('auction-modal'));
-            document.getElementById('btn-toggle-auto-bots').addEventListener('click', () => {
-                autoBotsEnabled = !autoBotsEnabled;
-                const btn = document.getElementById('btn-toggle-auto-bots');
-                btn.textContent = autoBotsEnabled ? 'Pausar Bots' : 'Activar Bots';
-                document.getElementById('auc-status-text').textContent = autoBotsEnabled
-                    ? 'Subasta autónoma activa — Bots compitiendo en vivo'
-                    : 'Bots en pausa — Pujen, pasen o cierren con "Basta / Adjudicar"';
-                if (autoBotsEnabled) scheduleNextBotTurn(450);
-                else stopBotLoop();
-            });
-            document.getElementById('btn-skip-player').addEventListener('click', () => revealSkippedPlayer('Salteado manualmente'));
-            document.getElementById('btn-basta-close').addEventListener('click', () => closeAuctionWithBasta('Basta / Adjudicar'));
-            document.getElementById('btn-next-silhouette').addEventListener('click', handleNextSilhouetteClick);
-
-            document.getElementById('btn-quick-edit-candidate-url').addEventListener('click', () => {
-                if (!activeLot || !activeLot.candidate) return;
-                openSetupModal(activeLot.candidate.id);
-            });
-
-            document.querySelectorAll('.base-delta-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (!activeLot) return;
-                    const delta = parseInt(btn.getAttribute('data-base-delta'), 10);
-                    if (Number.isNaN(delta)) return;
-                    setActiveBasePrice(activeLot.basePrice + delta, delta >= 0 ? `+$${delta}M` : `-$${Math.abs(delta)}M`);
-                });
-            });
-
-            document.getElementById('btn-apply-custom-base').addEventListener('click', () => {
-                const inputEl = document.getElementById('input-custom-base-price');
-                const val = parseInt(inputEl.value, 10);
-                if (Number.isNaN(val)) return;
-                setActiveBasePrice(val, 'Precio personalizado');
-            });
-
-            document.getElementById('input-custom-base-price').addEventListener('keydown', (evt) => {
-                if (evt.key === 'Enter') {
-                    evt.preventDefault();
-                    const val = parseInt(evt.currentTarget.value, 10);
-                    if (!Number.isNaN(val)) {
-                        setActiveBasePrice(val, 'Precio personalizado');
-                    }
+                const lobby = JSON.parse(localStorage.getItem(LOBBY_STORAGE_KEY) || '{}');
+                if (lobby.roomId === matchMeta.roomId && Array.isArray(lobby.participants)) {
+                    matchMeta.isHost = lobby.participants[0]?.role === 'Host' && !matchMeta.roomId.endsWith('-GUEST');
+                    const savedRole = localStorage.getItem(`subasta_433_role_${matchMeta.roomId}`);
+                    if (savedRole) matchMeta.isHost = savedRole === 'host';
                 }
-            });
+            } catch {}
+            try { customPlayerUrls = JSON.parse(localStorage.getItem(STORAGE_URLS_KEY) || '{}') || {}; } catch {}
 
-            document.getElementById('btn-open-setup').addEventListener('click', () => openSetupModal(null));
-            document.getElementById('btn-close-setup').addEventListener('click', () => hideModal('setup-modal'));
-            document.getElementById('btn-cancel-setup').addEventListener('click', () => hideModal('setup-modal'));
-            document.getElementById('btn-save-urls-only').addEventListener('click', () => {
-                collectUrlInputsFromModal();
-                const parsedBudget = parseInt(document.getElementById('input-budget-select').value, 10);
-                if (!Number.isNaN(parsedBudget)) initialBudget = parsedBudget;
-                hideModal('setup-modal');
-                renderAll();
-            });
-
-            document.getElementById('select-url-pool-filter').addEventListener('change', renderPlayerUrlEditorList);
-            document.getElementById('input-url-search').addEventListener('input', renderPlayerUrlEditorList);
-
-            document.getElementById('btn-export-urls').addEventListener('click', async () => {
-                const json = JSON.stringify(customPlayerUrls, null, 2);
-                try {
-                    await navigator.clipboard.writeText(json);
-                    alert('JSON de URLs copiado al portapapeles.');
-                } catch {
-                    const panel = document.getElementById('import-json-panel');
-                    panel.classList.remove('hidden');
-                    document.getElementById('textarea-import-urls-json').value = json;
-                }
-            });
-
-            document.getElementById('btn-toggle-import-json').addEventListener('click', () => {
-                document.getElementById('import-json-panel').classList.toggle('hidden');
-            });
-
-            document.getElementById('btn-apply-import-json').addEventListener('click', () => {
-                const raw = document.getElementById('textarea-import-urls-json').value;
-                try {
-                    const parsed = JSON.parse(raw);
-                    if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
-                    Object.entries(parsed).forEach(([id, url]) => {
-                        if (typeof url === 'string') {
-                            setPlayerImageUrl(id, url);
-                        }
-                    });
-                    renderPlayerUrlEditorList();
-                    document.getElementById('import-json-panel').classList.add('hidden');
-                } catch {
-                    alert('JSON inválido. Ejemplo: {"dc-1":"https://.../haaland.png"}');
-                }
-            });
-
-            document.getElementById('btn-clear-all-urls').addEventListener('click', () => {
-                customPlayerUrls = {};
-                saveUrlsToStorage();
-                updateUrlCounterLabel();
-                renderPlayerUrlEditorList();
-                renderPitchSlots();
-            });
-
-            document.getElementById('btn-reset-match').addEventListener('click', () => startNewMatch(false));
-            document.getElementById('btn-close-summary').addEventListener('click', () => hideModal('summary-modal'));
-            document.getElementById('btn-summary-new-match').addEventListener('click', () => startNewMatch(true));
-            document.getElementById('btn-start-tournament').addEventListener('click', goToTournament);
-        }
-
-        window.openAuctionModal = openAuctionModal;
-        window.setActiveBasePrice = setActiveBasePrice;
-        window.setPlayerImageUrl = setPlayerImageUrl;
-        window.startNewMatch = startNewMatch;
-
-        document.addEventListener('DOMContentLoaded', () => {
-            loadLobbyConfig();
-            loadSavedUrls();
-            bindAllEvents();
-            buildMatchQueues();
+            document.getElementById('header-room-badge').textContent = matchMeta.roomId;
+            document.getElementById('header-mode-badge').textContent = matchMeta.mode;
+            buildMatchQueues(matchSeed);
             renderAll();
+
+            ['btn-open-auction-top', 'btn-open-auction-pitch', 'btn-open-auction-sidebar'].forEach(id => document.getElementById(id).onclick = openAuctionModal);
+            document.getElementById('btn-close-auction-modal').onclick = () => { stopBotLoop(); document.getElementById('auction-modal').classList.add('hidden'); };
+            document.getElementById('btn-skip-player').onclick = () => revealSkippedPlayer('Salteado por Host');
+            document.getElementById('btn-basta-close').onclick = () => closeAuctionWithBasta('Basta / Adjudicar');
+            document.getElementById('btn-next-silhouette').onclick = handleNextSilhouetteClick;
+            document.getElementById('btn-toggle-auto-bots').onclick = async () => { if (!matchMeta.isHost) return; autoBotsEnabled = !autoBotsEnabled; await commitMatchState(); hydrateAuctionUI(); if (autoBotsEnabled) scheduleNextBotTurn(500); };
+            document.getElementById('btn-apply-custom-base').onclick = async () => {
+                if (!matchMeta.isHost || !activeLot || activeLot.hasBid) return;
+                const val = parseInt(document.getElementById('input-custom-base-price').value, 10);
+                if (!val || val < 1) return;
+                activeLot.basePrice = val; activeLot.currentAmount = val;
+                await commitMatchState(`✏️ Precio inicial actualizado a <strong>$${val}M</strong>.`);
+                hydrateAuctionUI();
+            };
+            document.querySelectorAll('.base-delta-btn').forEach(b => b.onclick = async () => {
+                if (!matchMeta.isHost || !activeLot || activeLot.hasBid) return;
+                const d = parseInt(b.dataset.baseDelta, 10);
+                const val = Math.max(1, activeLot.basePrice + d);
+                activeLot.basePrice = val; activeLot.currentAmount = val;
+                await commitMatchState(`✏️ Precio inicial ajustado a <strong>$${val}M</strong>.`);
+                hydrateAuctionUI();
+            });
+            document.getElementById('btn-start-tournament').onclick = goToTournament;
+            document.getElementById('btn-close-summary').onclick = () => { clearAutoRedirect(); document.getElementById('summary-modal').classList.add('hidden'); };
+            document.getElementById('btn-reset-match').onclick = async () => {
+                if (!matchMeta.isHost) return;
+                players.forEach(p => { p.budget = initialBudget; p.lineup = {}; });
+                currentSlotIndex = 0; activeLot = null; lastReveal = null; logEntries = [];
+                matchSeed = Date.now() % 1000000; buildMatchQueues(matchSeed);
+                await commitMatchState('🔄 Nueva partida iniciada.');
+                renderAll();
+            };
+            document.getElementById('btn-open-setup').onclick = () => { document.getElementById('setup-modal').classList.remove('hidden'); document.getElementById('setup-modal').classList.add('flex'); };
+            document.getElementById('btn-close-setup').onclick = document.getElementById('btn-cancel-setup').onclick = () => document.getElementById('setup-modal').classList.add('hidden');
+            document.getElementById('btn-save-urls-only').onclick = () => { initialBudget = Number(document.getElementById('input-budget-select').value) || 1000; document.getElementById('setup-modal').classList.add('hidden'); renderAll(); };
+
+            await initFirebaseSync();
         });
     </script>
 </body>
