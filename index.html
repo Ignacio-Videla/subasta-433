@@ -226,6 +226,14 @@
             'Lionel Scaloni', 'Diego Simeone', 'Marcelo Bielsa', 'Zinedine Zidane',
             'Alex Ferguson', 'Luis Enrique', 'Hans-Dieter Flick', 'Mikel Arteta'
         ];
+        const PEER_CONFIG = {
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+            }
+        };
 
         let state = {
             role: null,
@@ -272,7 +280,10 @@
         }
 
         function getPeerIdForRoom(roomId) {
-            return `subasta433-${roomId.toLowerCase().replace(/[^a-z0-9-]/g, '')}`;
+            const clean = String(roomId || '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, '');
+            return `subasta433-v1-${clean}`;
         }
 
         function persistLobbyConfig() {
@@ -292,9 +303,8 @@
             } catch {}
         }
 
-        function broadcastRoomState() {
-            persistLobbyConfig();
-            const msg = {
+        function buildSyncMessage() {
+            return {
                 type: 'STATE_SYNC',
                 payload: {
                     roomId: state.roomId,
@@ -305,6 +315,11 @@
                     participants: state.participants
                 }
             };
+        }
+
+        function broadcastRoomState() {
+            persistLobbyConfig();
+            const msg = buildSyncMessage();
 
             if (bc) bc.postMessage(msg);
             hostConnections.forEach(conn => {
@@ -429,7 +444,7 @@
 
             if (typeof Peer !== 'undefined') {
                 const hostPeerId = getPeerIdForRoom(roomId);
-                peer = new Peer(hostPeerId);
+                peer = new Peer(hostPeerId, PEER_CONFIG);
 
                 peer.on('open', () => {
                     setConnectionStatus(`Online • ${roomId} • ${state.mode}`, 'bg-emerald-400');
@@ -437,22 +452,16 @@
 
                 peer.on('connection', (conn) => {
                     hostConnections.push(conn);
-                    conn.on('open', () => {
-                        conn.send({
-                            type: 'STATE_SYNC',
-                            payload: {
-                                roomId: state.roomId,
-                                mode: state.mode,
-                                budget: state.budget,
-                                botDifficulty: state.botDifficulty,
-                                maxSlots: state.maxSlots,
-                                participants: state.participants
-                            }
-                        });
-                    });
+
+                    const sendSync = () => {
+                        if (conn && conn.open) conn.send(buildSyncMessage());
+                    };
+
+                    conn.on('open', sendSync);
                     conn.on('data', (data) => {
                         if (data && data.type === 'JOIN_REQUEST') {
                             handleIncomingJoinRequest(data.player, conn);
+                            sendSync();
                         }
                     });
                     conn.on('close', () => {
@@ -460,7 +469,16 @@
                     });
                 });
 
-                peer.on('error', () => {
+                peer.on('disconnected', () => {
+                    if (peer && !peer.destroyed) {
+                        peer.reconnect();
+                    }
+                });
+
+                peer.on('error', (err) => {
+                    if (err && err.type === 'unavailable-id') {
+                        showJoinFeedback('Ese ID ya está en uso en PeerJS. Creá una sala nueva.', true);
+                    }
                     setConnectionStatus(`Sala Local • ${roomId}`, 'bg-amber-400');
                 });
             }
@@ -505,13 +523,27 @@
             } catch {}
 
             if (typeof Peer !== 'undefined') {
-                peer = new Peer();
+                peer = new Peer(PEER_CONFIG);
+                let connectedOk = false;
+
+                const timeoutId = setTimeout(() => {
+                    if (!connectedOk && !localFound) {
+                        showJoinFeedback(
+                            `No se pudo enlazar con ${rawId} (tiempo agotado). Pedile al Host que confirme que la sala siga abierta.`,
+                            true
+                        );
+                        setConnectionStatus('Timeout P2P', 'bg-rose-400');
+                    }
+                }, 9000);
+
                 peer.on('open', () => {
                     const targetHostPeerId = getPeerIdForRoom(rawId);
                     const conn = peer.connect(targetHostPeerId, { reliable: true });
                     guestConnToHost = conn;
 
                     conn.on('open', () => {
+                        connectedOk = true;
+                        clearTimeout(timeoutId);
                         conn.send(joinPayload);
                         setConnectionStatus(`Online • Unido a ${rawId}`, 'bg-emerald-400');
                         showJoinFeedback(`¡Conectado a la sala ${rawId}! Ya ocupas un cupo.`);
@@ -530,6 +562,7 @@
                     });
 
                     conn.on('error', () => {
+                        clearTimeout(timeoutId);
                         if (!localFound) {
                             showJoinFeedback(`No se encontró la sala ${rawId}. Verifica el ID con el Host.`, true);
                             setConnectionStatus('Sin conexión a la sala', 'bg-rose-400');
@@ -537,9 +570,11 @@
                     });
                 });
 
-                peer.on('error', () => {
+                peer.on('error', (err) => {
+                    clearTimeout(timeoutId);
                     if (!localFound) {
-                        showJoinFeedback(`No se pudo conectar a ${rawId}. Verifica el ID.`, true);
+                        const detail = err && err.type ? ` (${err.type})` : '';
+                        showJoinFeedback(`No se pudo conectar a ${rawId}${detail}.`, true);
                         setConnectionStatus('Error de conexión', 'bg-rose-400');
                     }
                 });
