@@ -21,15 +21,22 @@
             box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
         }
         .pitch-line { border-color: rgba(255, 255, 255, 0.34); }
+        .jugador-silueta,
+        .jugador-revelado {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: bottom center;
+            transform: scale(1.22);
+            transform-origin: bottom center;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
         .jugador-silueta {
             filter: brightness(0) contrast(1.2) drop-shadow(0 0 10px rgba(250, 204, 21, 0.22)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.85));
-            object-fit: contain; object-position: bottom center; transform: scale(1.06);
-            user-select: none; -webkit-user-drag: none;
         }
         .jugador-revelado {
             filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.85));
-            object-fit: contain; object-position: bottom center;
-            user-select: none; -webkit-user-drag: none;
         }
         .player-cutout-img { object-fit: contain; object-position: bottom center; user-select: none; -webkit-user-drag: none; }
         .mystery-cutout {
@@ -182,7 +189,7 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-slate-950/90 border border-slate-800 rounded-2xl p-4 items-center">
                     <div class="sm:col-span-5 flex flex-col items-center gap-2">
-                        <div id="auc-visual-card" class="w-full max-w-[320px] h-72 sm:h-80 rounded-2xl p-3 flex flex-col justify-between relative bg-slate-900 border border-slate-700"></div>
+                        <div id="auc-visual-card" class="w-full max-w-[320px] h-80 sm:h-96 rounded-2xl p-3 flex flex-col justify-between relative bg-slate-900 border border-slate-700"></div>
                         <button type="button" id="btn-quick-edit-candidate-url" class="text-[11px] font-bold text-slate-300 hover:text-amber-300 underline cursor-pointer">Editar URL de este jugador</button>
                     </div>
                     <div class="sm:col-span-7 space-y-3">
@@ -302,82 +309,121 @@
 
         const PLAYER_POOLS = {
             PO: [
-                { id: 'po-1', name: 'Alisson Becker', club: 'Liverpool', country: 'Brasil', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50578078.png?v=190945' },
-                { id: 'po-2', name: 'Thibaut Courtois', club: 'Real Madrid', country: 'Bélgica', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fifa23/faces/67300983.png' },
-                { id: 'po-3', name: 'Emiliano Martínez', club: 'Chelsea', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc24/faces/50534459.png' },
-                { id: 'po-4', name: 'Gianluigi Donnarumma', club: 'Manchester City', country: 'Italia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/100893917.png' },
-                { id: 'po-5', name: 'Mike Maignan', club: 'AC Milan', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/100878994.png' },
+                { id: 'po-1', name: 'Alisson Becker', club: 'Liverpool', country: 'Brasil', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=256,quality=100,format=webp/assets/img/fc27/faces/212831.png?v=190945' },
+                { id: 'po-2', name: 'Thibaut Courtois', club: 'Real Madrid', country: 'Bélgica', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/84078199.png' },
+                { id: 'po-3', name: 'Emiliano Martínez', club: 'Chelsea', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/84088891.png' },
+                { id: 'po-4', name: 'Gianluigi Donnarumma', club: 'Manchester City', country: 'Italia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67339485.png?v=190945' },
+                { id: 'po-5', name: 'Manuel Neuer', club: 'Bayern Múnich', country: 'Alemania', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/50499143.png' },
                 { id: 'po-6', name: 'Joan Garcia', club: 'FC Barcelona', country: 'España', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/84145612.png' },
-                { id: 'po-7', name: 'Ederson Moraes', club: 'Manchester City', country: 'Brasil', imageUrl: '' },
-                { id: 'po-8', name: 'Gregor Kobel', club: 'Borussia Dortmund', country: 'Suiza', imageUrl: '' }
+                { id: 'po-7', name: 'Kyle Walker', club: 'Burnley F.C.', country: 'Inglaterra', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/50520025.png' },
+                { id: 'po-8', name: 'Jan Oblak', club: 'Atletico Madrid', country: 'Eslovenia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/67309253.png?v=190945' },
+                { id: 'po-9', name: 'Guillermo Ochoa', club: 'Retirado', country: 'Mexico', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/50471881.png?v=190945' },
+                { id: 'po-10', name: 'Yassine Bounou', club: 'Al Hilal', country: 'Marruecos', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/67318845.png' }
             ],
             DFI: [
-                { id: 'dfi-1', name: 'Theo Hernández', club: 'AC Milan', country: 'Francia', imageUrl: '' },
-                { id: 'dfi-2', name: 'Alphonso Davies', club: 'Bayern Múnich', country: 'Canadá', imageUrl: '' },
-                { id: 'dfi-3', name: 'Joško Gvardiol', club: 'Manchester City', country: 'Croacia', imageUrl: '' },
-                { id: 'dfi-4', name: 'Alejandro Grimaldo', club: 'Bayer Leverkusen', country: 'España', imageUrl: '' },
-                { id: 'dfi-5', name: 'Andrew Robertson', club: 'Liverpool', country: 'Escocia', imageUrl: '' },
-                { id: 'dfi-6', name: 'Nuno Mendes', club: 'PSG', country: 'Portugal', imageUrl: '' }
+                { id: 'dfi-1', name: 'Nicolas Tagliafico', club: 'OL', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/50542904.png' },
+                { id: 'dfi-2', name: 'Marc Cucurella', club: 'Real Madrid', country: 'España', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67348095.png?v=190945' },
+                { id: 'dfi-3', name: 'Joško Gvardiol', club: 'Manchester City', country: 'Croacia', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/67360381.png' },
+                { id: 'dfi-4', name: 'Nuno Mendes', club: 'PSG', country: 'Portugal', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/100915441.png' },
+                { id: 'dfi-5', name: 'Andrew Robertson', club: 'Totteham', country: 'Escocia', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/50547915.png' },
+                { id: 'dfi-6', name: 'Federico Dimarco', club: 'Inter Milan', country: 'Italia', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/84112348.png' },
+                { id: 'dfi-7', name: 'Theo Hernandez', club: 'Al Hilal', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50564304.png?v=190945' },
+                { id: 'dfi-8', name: 'Valentin Barco', club: 'Chelsea', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/100926666.png' },
+                { id: 'dfi-9', name: 'Piero Hincapie', club: 'Arsenal', country: 'Ecuador', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/100919493.png' },
+                { id: 'dfi-10', name: 'David Alaba', club: 'Unidese', country: 'Austria', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67306309.png?v=190945' }
             ],
             DFC: [
-                { id: 'dfc-1', name: 'Virgil van Dijk', club: 'Liverpool', country: 'Países Bajos', imageUrl: '' },
-                { id: 'dfc-2', name: 'William Saliba', club: 'Arsenal', country: 'Francia', imageUrl: '' },
-                { id: 'dfc-3', name: 'Rúben Dias', club: 'Manchester City', country: 'Portugal', imageUrl: '' },
-                { id: 'dfc-4', name: 'Antonio Rüdiger', club: 'Real Madrid', country: 'Alemania', imageUrl: '' },
-                { id: 'dfc-5', name: 'Cristian Romero', club: 'Tottenham', country: 'Argentina', imageUrl: '' },
-                { id: 'dfc-6', name: 'Ronald Araújo', club: 'FC Barcelona', country: 'Uruguay', imageUrl: '' },
-                { id: 'dfc-7', name: 'Alessandro Bastoni', club: 'Inter Milán', country: 'Italia', imageUrl: '' },
-                { id: 'dfc-8', name: 'Marquinhos', club: 'PSG', country: 'Brasil', imageUrl: '' }
+                { id: 'dfc-1', name: 'Virgil van Dijk', club: 'Liverpool', country: 'Países Bajos', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/50535024.png' },
+                { id: 'dfc-2', name: 'William Saliba', club: 'Arsenal', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/50535024.png' },
+                { id: 'dfc-3', name: 'Rúben Dias', club: 'Manchester City', country: 'Portugal', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/67348682.png' },
+                { id: 'dfc-4', name: 'Gabriel Magalhães', club: 'Arsenal', country: 'Brasil', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50564228.png?v=190945' },
+                { id: 'dfc-5', name: 'Cristian Romero', club: 'Atletico Madrid', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50564136.png?v=190945' },
+                { id: 'dfc-6', name: 'Ronald Araújo', club: 'Liverpool', country: 'Uruguay', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50584811.png?v=190945' },
+                { id: 'dfc-7', name: 'Alessandro Bastoni', club: 'Inter Milán', country: 'Italia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/84123463.png?v=190945' },
+                { id: 'dfc-8', name: 'Marquinhos', club: 'PSG', country: 'Brasil', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67316729.png?v=190945' },
+                { id: 'dfc-9', name: 'Pau Cubarsi', club: 'FC Barcelona', country: 'España', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/151272990.png?v=190945' },
+                { id: 'dfc-10', name: 'Willian Pacho', club: 'PSG', country: 'Ecuadro', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67365060.png?v=190945' },
+                { id: 'dfc-11', name: 'Kalidou Koulibaly', club: 'Al Hilal', country: 'Senegal', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/100864320.png?v=190945' },
+                { id: 'dfc-12', name: 'Matthijs de Ligt', club: 'Manchester United', country: 'Paises Bajos', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/50566891.png?v=190945' },
+                { id: 'dfc-13', name: 'Eder Militao', club: 'Real Madrid', country: 'Brasil', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/67348994.png?v=190945' },
+                { id: 'dfc-14', name: 'Dayot Upamecano', club: 'Bayern Múnich', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/100892854.png?v=190945' }
             ],
             DFD: [
-                { id: 'dfd-1', name: 'Achraf Hakimi', club: 'PSG', country: 'Marruecos', imageUrl: '' },
-                { id: 'dfd-2', name: 'Trent Alexander-Arnold', club: 'Liverpool', country: 'Inglaterra', imageUrl: '' },
-                { id: 'dfd-3', name: 'Dani Carvajal', club: 'Real Madrid', country: 'España', imageUrl: '' },
-                { id: 'dfd-4', name: 'Kyle Walker', club: 'Manchester City', country: 'Inglaterra', imageUrl: '' },
-                { id: 'dfd-5', name: 'Jeremie Frimpong', club: 'Bayer Leverkusen', country: 'Países Bajos', imageUrl: '' },
-                { id: 'dfd-6', name: 'Jules Koundé', club: 'FC Barcelona', country: 'Francia', imageUrl: '' }
+                { id: 'dfd-1', name: 'Achraf Hakimi', club: 'PSG', country: 'Marruecos', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/50566860.png?v=190945' },
+                { id: 'dfd-2', name: 'Trent Alexander-Arnold', club: 'Real Madrid', country: 'Inglaterra', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/84117361.png?v=190945' },
+                { id: 'dfd-3', name: 'Jules Kounde', club: 'FC Barcelona', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/84127566.png?v=190945' },
+                { id: 'dfd-4', name: 'Tim Payne', club: 'Olimpia', country: 'Nueva Zelanda', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/50541009.png?v=190945' },
+                { id: 'dfd-5', name: 'Pedro Porro', club: 'Totteham', country: 'España', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/84129656.png?v=190945' },
+                { id: 'dfd-6', name: 'Nahuel Molina', club: 'As Roma', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/67341948.png?v=190945' },
+                { id: 'dfd-7', name: 'Joshua Kimmich', club: 'Bayern Múnich', country: 'Alemania', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/134430350.png?v=190945' },
+                { id: 'dfd-8', name: 'Federico Valverde', club: 'Real Madrid', country: 'Uruguay', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/50570701.png' },
+                { id: 'dfd-9', name: 'Diogo Dalot', club: 'Manchester United', country: 'Portugal', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/50566222.png?v=190945' },
+                { id: 'dfd-10', name: 'Sergino Dest', club: 'PSV', country: 'Estados Unidos', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/67360668.png?v=190945' }
             ],
             MCD: [
-                { id: 'mcd-1', name: 'Rodri Hernández', club: 'Manchester City', country: 'España', imageUrl: '' },
-                { id: 'mcd-2', name: 'Declan Rice', club: 'Arsenal', country: 'Inglaterra', imageUrl: '' },
-                { id: 'mcd-3', name: 'Aurélien Tchouaméni', club: 'Real Madrid', country: 'Francia', imageUrl: '' },
-                { id: 'mcd-4', name: 'Alexis Mac Allister', club: 'Liverpool', country: 'Argentina', imageUrl: '' },
-                { id: 'mcd-5', name: 'Moisés Caicedo', club: 'Chelsea', country: 'Ecuador', imageUrl: '' },
-                { id: 'mcd-6', name: 'Joshua Kimmich', club: 'Bayern Múnich', country: 'Alemania', imageUrl: '' }
+                { id: 'mcd-1', name: 'Zubimendi', club: 'Arsenal', country: 'España', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/100911444.png?v=190945' },
+                { id: 'mcd-2', name: 'Manuel Ugarte', club: 'Manchester United', country: 'Uruguay', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/67362170.png?v=190945' },
+                { id: 'mcd-3', name: 'Sandro Tonali', club: 'Totteham', country: 'Italia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/84127176.png?v=190945' },
+                { id: 'mcd-4', name: 'Leandro Paredes', club: 'Boca Juniors', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/67316303.png?v=190945' },
+                { id: 'mcd-5', name: 'Moisés Caicedo', club: 'Chelsea', country: 'Ecuador', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67364943.png?v=190945' },
+                { id: 'mcd-6', name: 'Granit Xhaka', club: 'Sunderland', country: 'Suiza', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50531151.png?v=190945' },
+                { id: 'mcd-7', name: 'Arda Guler', club: 'Real Madrid', country: 'Turquia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/117704821.png?v=190945' },
+                { id: 'mcd-8', name: 'Kevin De Bruyne', club: 'Napoli', country: 'Belgica', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67301849.png?v=190945' },
+                { id: 'mcd-9', name: 'Bruno Fernandes', club: 'Manchester United', country: 'Portugal', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/100875494.png?v=190945' },
+                { id: 'mcd-10', name: 'N Golo Kante', club: 'Fenerbahce', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/117656426.png?v=190945' }
             ],
             MC: [
-                { id: 'mc-1', name: 'Jude Bellingham', club: 'Real Madrid', country: 'Inglaterra', imageUrl: '' },
-                { id: 'mc-2', name: 'Kevin De Bruyne', club: 'Manchester City', country: 'Bélgica', imageUrl: '' },
-                { id: 'mc-3', name: 'Federico Valverde', club: 'Real Madrid', country: 'Uruguay', imageUrl: '' },
-                { id: 'mc-4', name: 'Martin Ødegaard', club: 'Arsenal', country: 'Noruega', imageUrl: '' },
-                { id: 'mc-5', name: 'Florian Wirtz', club: 'Bayer Leverkusen', country: 'Alemania', imageUrl: '' },
-                { id: 'mc-6', name: 'Pedri González', club: 'FC Barcelona', country: 'España', imageUrl: '' },
-                { id: 'mc-7', name: 'Jamal Musiala', club: 'Bayern Múnich', country: 'Alemania', imageUrl: '' },
-                { id: 'mc-8', name: 'Enzo Fernández', club: 'Chelsea', country: 'Argentina', imageUrl: '' }
+                { id: 'mc-1', name: 'Jude Bellingham', club: 'Real Madrid', country: 'Inglaterra', imageUrl: 'https://cdn.futwiz.com/assets/img/fc26/faces/117692883.png' },
+                { id: 'mc-2', name: 'Lucas Paqueta', club: 'Flamengo', country: 'Brasil', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/84120007.png?v=190945' },
+                { id: 'mc-3', name: 'Xavi Simons', club: 'Totteham', country: 'Paises Bajos', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/117685879.png?v=190945' },
+                { id: 'mc-4', name: 'Martin Ødegaard', club: 'Arsenal', country: 'Noruega', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/117663177.png?v=190945' },
+                { id: 'mc-5', name: 'Florian Wirtz', club: 'Liverpool', country: 'Alemania', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/117697142.png?v=190945' },
+                { id: 'mc-6', name: 'Pedri González', club: 'FC Barcelona', country: 'España', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/100915150.png?v=190945' },
+                { id: 'mc-7', name: 'Jamal Musiala', club: 'Bayern Múnich', country: 'Alemania', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/84142870.png?v=190945' },
+                { id: 'mc-8', name: 'Enzo Fernández', club: 'Chelsea', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/117687602.png?v=190945' },
+                { id: 'mc-6', name: 'Gavi', club: 'FC Barcelona', country: 'España', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/67373104.png?v=190945' },
+                { id: 'mc-7', name: 'Declan Rice', club: 'Arsenal', country: 'Inglaterra', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/134452106.png?v=190945' },
+                { id: 'mc-8', name: 'Alexis Mac Allister', club: 'Liverpool', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/84125917.png?v=190945' },
+                { id: 'mc-9', name: 'Fabian Ruiz', club: 'PSG', country: 'España', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67335135.png?v=190945' },
+                { id: 'mc-10', name: 'Christopher Nkunku', club: 'RB Leipzig', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67341275.png?v=190945' },
+                { id: 'mc-11', name: 'Vitinha', club: 'PSG', country: 'Portugal', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50586901.png?v=190945' },
+                { id: 'mc-12', name: 'Dominik Szoboszlai', club: 'Liverpool', country: 'Hungria', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50568420.png?v=190945' }
             ],
             EI: [
-                { id: 'ei-1', name: 'Vinícius Júnior', club: 'Real Madrid', country: 'Brasil', imageUrl: '' },
-                { id: 'ei-2', name: 'Rafael Leão', club: 'AC Milan', country: 'Portugal', imageUrl: '' },
-                { id: 'ei-3', name: 'Khvicha Kvaratskhelia', club: 'Napoli', country: 'Georgia', imageUrl: '' },
-                { id: 'ei-4', name: 'Nico Williams', club: 'Athletic Club', country: 'España', imageUrl: '' },
-                { id: 'ei-5', name: 'Luis Díaz', club: 'Liverpool', country: 'Colombia', imageUrl: '' },
-                { id: 'ei-6', name: 'Bradley Barcola', club: 'PSG', country: 'Francia', imageUrl: '' }
+                { id: 'ei-1', name: 'Vinícius Júnior', club: 'Real Madrid', country: 'Brasil', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50570442.png?v=190945' },
+                { id: 'ei-2', name: 'Rafael Leão', club: 'Galatasaray', country: 'Portugal', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/84127801.png?v=190945' },
+                { id: 'ei-3', name: 'Khvicha Kvaratskhelia', club: 'PSG', country: 'Georgia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50579283.png?v=190945' },
+                { id: 'ei-4', name: 'Nico Williams', club: 'Athletic Club', country: 'España', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67365380.png?v=190945' },
+                { id: 'ei-5', name: 'Luis Díaz', club: 'Bayern Múnich', country: 'Colombia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/134458812.png?v=190945' },
+                { id: 'ei-6', name: 'Bradley Barcola', club: 'Liverpool', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/100927948.png?v=190945' },
+                { id: 'ei-7', name: 'Karim Adeyemi', club: 'FC Barcelona', country: 'Alemania', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67360716.png?v=190945' },
+                { id: 'ei-8', name: 'Thiago Almada', club: 'River Plate', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/50577019.png?v=190945' },
+                { id: 'ei-9', name: 'Gabriel Martinelli', club: 'Al Hilal', country: 'Brasil', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/84137646.png?v=190945' },
+                { id: 'ei-10', name: 'Anthony Gordon', club: 'FC Barcelona', country: 'Inglaterra', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/100906260.png?v=190945' }
             ],
             DC: [
-                { id: 'dc-1', name: 'Erling Haaland', club: 'Manchester City', country: 'Noruega', imageUrl: '' },
-                { id: 'dc-2', name: 'Kylian Mbappé', club: 'Real Madrid', country: 'Francia', imageUrl: '' },
-                { id: 'dc-3', name: 'Harry Kane', club: 'Bayern Múnich', country: 'Inglaterra', imageUrl: '' },
-                { id: 'dc-4', name: 'Lautaro Martínez', club: 'Inter Milán', country: 'Argentina', imageUrl: '' },
-                { id: 'dc-5', name: 'Alexander Isak', club: 'Newcastle', country: 'Suecia', imageUrl: '' },
-                { id: 'dc-6', name: 'Julián Álvarez', club: 'Atlético Madrid', country: 'Argentina', imageUrl: '' }
+                { id: 'dc-1', name: 'Erling Haaland', club: 'Manchester City', country: 'Noruega', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/100902381.png?v=190945' },
+                { id: 'dc-2', name: 'Kylian Mbappé', club: 'Real Madrid', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/184781123.png?v=190945' },
+                { id: 'dc-3', name: 'Harry Kane', club: 'Bayern Múnich', country: 'Inglaterra', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67310990.png?v=190945' },
+                { id: 'dc-4', name: 'Lautaro Martínez', club: 'Inter Milán', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67340342.png?v=190945' },
+                { id: 'dc-5', name: 'Alexander Isak', club: 'Liverpool', country: 'Suecia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/100897027.png?v=190945' },
+                { id: 'dc-6', name: 'Julián Álvarez', club: 'Atlético Madrid', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50577839.png?v=190945' },
+                { id: 'dc-7', name: 'Donyell Malen', club: 'As Roma', country: 'Paises Bajos', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/134449175.png?v=190945' },
+                { id: 'dc-8', name: 'Raphinha', club: 'FC Barcelona', country: 'Brasil', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/151228363.png?v=190945' },
+                { id: 'dc-9', name: 'Luis Suarez', club: 'Inter Miami', country: 'Uruguay', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/67285444.png?v=190945' },
+                { id: 'dc-10', name: 'Cristiano Ronaldo', club: 'Al Nassr', country: 'Portugal', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/83906881.png?v=190945' }
             ],
             ED: [
-                { id: 'ed-1', name: 'Bukayo Saka', club: 'Arsenal', country: 'Inglaterra', imageUrl: '' },
-                { id: 'ed-2', name: 'Mohamed Salah', club: 'Liverpool', country: 'Egipto', imageUrl: '' },
-                { id: 'ed-3', name: 'Lamine Yamal', club: 'FC Barcelona', country: 'España', imageUrl: '' },
-                { id: 'ed-4', name: 'Cole Palmer', club: 'Chelsea', country: 'Inglaterra', imageUrl: '' },
-                { id: 'ed-5', name: 'Rodrygo Goes', club: 'Real Madrid', country: 'Brasil', imageUrl: '' },
-                { id: 'ed-6', name: 'Phil Foden', club: 'Manchester City', country: 'Inglaterra', imageUrl: '' }
+                { id: 'ed-1', name: 'Bukayo Saka', club: 'Arsenal', country: 'Inglaterra', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/100909965.png?v=190945' },
+                { id: 'ed-2', name: 'Mohamed Salah', club: 'Liverpool', country: 'Egipto', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/117649843.png?v=190945' },
+                { id: 'ed-3', name: 'Lamine Yamal', club: 'FC Barcelona', country: 'España', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/117718155.png?v=190945' },
+                { id: 'ed-4', name: 'Cole Palmer', club: 'Chelsea', country: 'Inglaterra', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67366398.png?v=190945' },
+                { id: 'ed-5', name: 'Rodrygo Goes', club: 'Real Madrid', country: 'Brasil', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc26/faces/84129892.png?v=190945' },
+                { id: 'ed-6', name: 'Phil Foden', club: 'Manchester City', country: 'Inglaterra', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67346556.png?v=190945' },
+                { id: 'ed-7', name: 'Lionel Messi', club: 'Inter Miami', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/67266887.png?v=190945' },
+                { id: 'ed-8', name: 'Nico Paz', club: 'Como', country: 'Argentina', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/201604438.png?v=190945' },
+                { id: 'ed-9', name: 'Ousmane Dembele', club: 'PSG', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/50563091.png?v=190945' },
+                { id: 'ed-10', name: 'Michael Olise', club: 'Bayern Múnich', country: 'Francia', imageUrl: 'https://cdn.futwiz.com/cdn-cgi/image/width=384,quality=100,format=webp/assets/img/fc27/faces/100911123.png?v=190945' }
             ]
         };
 
@@ -673,17 +719,17 @@
         function buildMysterySilhouetteHTML(num, base, code, cand) {
             const url = getPlayerImageUrl(cand.id, cand.imageUrl);
             const visual = isValidHttpUrl(url)
-                ? `<div class="relative w-full h-full rounded-xl bg-slate-950 overflow-hidden flex items-end justify-center pt-2"><img src="${escapeAttr(url)}" class="jugador-silueta w-full h-full"><span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-950/90 text-amber-300 text-xs font-black">?</span></div>`
+                ? `<div class="relative w-full h-full rounded-xl bg-slate-950 overflow-hidden flex items-end justify-center pt-1"><img src="${escapeAttr(url)}" class="jugador-silueta"><span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-950/90 text-amber-300 text-xs font-black">?</span></div>`
                 : `<div class="mystery-cutout"><div class="mystery-head text-2xl">?</div><div class="mystery-shoulders"><span class="text-xs font-black text-slate-200">#${num}</span></div></div>`;
-            return `<div class="flex items-center justify-between text-[11px] font-black z-10"><span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950">Base $${base}M</span><span class="px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-amber-400/40">${code}</span></div><div class="my-1.5 flex-1 min-h-0 overflow-hidden">${visual}</div><div class="text-center text-xs font-bold text-slate-300 truncate">Silueta #${num} • $${base}M</div>`;
+            return `<div class="flex items-center justify-between text-[11px] font-black z-10 shrink-0"><span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950">Base $${base}M</span><span class="px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-amber-400/40">${code}</span></div><div class="my-1.5 flex-1 min-h-0 overflow-hidden">${visual}</div><div class="text-center text-xs font-bold text-slate-300 truncate shrink-0">Silueta #${num} • $${base}M</div>`;
         }
 
         function buildRevealedPlayerHTML(p, tag) {
             const url = getPlayerImageUrl(p.id, p.imageUrl);
             const visual = isValidHttpUrl(url)
-                ? `<div class="relative w-full h-36 rounded-xl bg-slate-950/90 border border-emerald-400/35 overflow-hidden flex items-end justify-center pt-2"><img src="${escapeAttr(url)}" alt="${escapeAttr(p.name)}" class="jugador-revelado w-full h-full"></div>`
+                ? `<div class="relative w-full flex-1 min-h-0 rounded-xl bg-slate-950/90 border border-emerald-400/35 overflow-hidden flex items-end justify-center pt-1"><img src="${escapeAttr(url)}" alt="${escapeAttr(p.name)}" class="jugador-revelado"></div>`
                 : `<div class="flex-1 flex items-center justify-center"><span class="w-16 h-16 rounded-2xl bg-emerald-400 text-slate-950 font-black text-xl flex items-center justify-center">★</span></div>`;
-            return `<div class="revealed-card w-full h-full rounded-xl p-3 flex flex-col justify-between text-left gap-2"><div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[11px] font-black">${p.slotCode || ''}</span><span class="px-2 py-0.5 rounded-md bg-slate-950/85 border border-emerald-400/50 text-emerald-300 text-[11px] font-black">${tag}</span></div>${visual}<div><p class="text-base sm:text-lg font-black text-white truncate">${p.name}</p><p class="text-xs font-semibold text-emerald-200 truncate">${p.club} • ${p.country}</p></div></div>`;
+            return `<div class="revealed-card w-full h-full rounded-xl p-3 flex flex-col justify-between text-left gap-2"><div class="flex items-center justify-between gap-2 shrink-0"><span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[11px] font-black">${p.slotCode || ''}</span><span class="px-2 py-0.5 rounded-md bg-slate-950/85 border border-emerald-400/50 text-emerald-300 text-[11px] font-black">${tag}</span></div>${visual}<div class="shrink-0"><p class="text-base sm:text-lg font-black text-white truncate">${p.name}</p><p class="text-xs font-semibold text-emerald-200 truncate">${p.club} • ${p.country}</p></div></div>`;
         }
 
         const getEligiblePlayerIds = (slotId) => players.filter(p => !p.lineup[slotId]).map(p => p.id);
@@ -1064,4 +1110,3 @@
     </script>
 </body>
 </html>
-```[cite: 14]
