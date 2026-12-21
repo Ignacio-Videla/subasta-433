@@ -214,6 +214,7 @@
         }
         .turn-bar h3 { margin: 0; font-size: 18px; font-weight: 900; }
         .turn-bar p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+        .turn-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
         .goal-frame {
             border-top: 8px solid rgba(255, 255, 255, 0.92);
@@ -363,9 +364,14 @@
                         <h3 id="turn-instruction-title">Elegí dónde patear</h3>
                         <p id="turn-instruction-sub">Seleccioná una de las 5 zonas del arco.</p>
                     </div>
-                    <button type="button" id="btn-sim-match" class="btn btn-sky" style="display:none;">
-                        Simular Bot vs Bot
-                    </button>
+                    <div class="turn-actions">
+                        <button type="button" id="btn-switch-side" class="btn" style="display:none;">
+                            Control: Auto
+                        </button>
+                        <button type="button" id="btn-sim-match" class="btn btn-sky" style="display:none;">
+                            Simular Bot vs Bot
+                        </button>
+                    </div>
                 </div>
 
                 <div class="goal-frame">
@@ -472,12 +478,14 @@
         let activeMatchRef = null;
         let matchState = null;
 
+        // 'auto' | 'p1' | 'p2'
+        let manualSideOverride = 'auto';
+
         let syncMeta = {
             roomId: 'LOCAL',
             isOnline: false,
             isHost: true,
             clientId: '',
-            myTeamIndex: -1,
             rev: 0,
             lastRemoteRev: -1
         };
@@ -512,23 +520,20 @@
             }
         }
 
-        function resolveMyTeamIndex(list) {
-            if (!Array.isArray(list) || !list.length) return -1;
-            const byClient = list.findIndex(p => p && syncMeta.clientId && (p.clientId === syncMeta.clientId || p.id === syncMeta.clientId));
-            if (byClient >= 0) return byClient;
-            try {
-                const savedName = (localStorage.getItem(`subasta_433_player_name_${syncMeta.roomId}`) || '').trim().toLowerCase();
-                if (savedName) {
-                    const byName = list.findIndex(p => (p.name || '').trim().toLowerCase() === savedName);
-                    if (byName >= 0) return byName;
-                }
-            } catch {}
-            if (syncMeta.isHost) {
-                const hostIdx = list.findIndex(p => p && p.role === 'Host');
-                return hostIdx >= 0 ? hostIdx : 0;
+        function getSavedPlayerName() {
+            const keys = [
+                `subasta_433_player_name_${syncMeta.roomId}`,
+                'subasta_433_player_name',
+                'subasta_433_nick',
+                'subasta_433_team_name'
+            ];
+            for (const k of keys) {
+                try {
+                    const val = (sessionStorage.getItem(k) || localStorage.getItem(k) || '').trim().toLowerCase();
+                    if (val) return val;
+                } catch {}
             }
-            const guestIdx = list.findIndex(p => p && !p.isBot && p.role !== 'Host');
-            return guestIdx >= 0 ? guestIdx : -1;
+            return '';
         }
 
         function loadParticipantsFromMatch() {
@@ -540,8 +545,14 @@
             syncMeta.clientId = getOrCreateClientId();
 
             const roleParam = (params.get('role') || '').toLowerCase();
-            const savedRole = localStorage.getItem(`subasta_433_role_${roomParam}`) || sessionStorage.getItem('subasta_433_role') || '';
-            syncMeta.isHost = roleParam === 'guest' || savedRole === 'guest' ? false : true;
+            const savedRole = (localStorage.getItem(`subasta_433_role_${roomParam}`) || sessionStorage.getItem('subasta_433_role') || '').toLowerCase();
+            if (roleParam === 'guest' || savedRole === 'guest') {
+                syncMeta.isHost = false;
+            } else if (roleParam === 'host' || savedRole === 'host') {
+                syncMeta.isHost = true;
+            } else {
+                syncMeta.isHost = true;
+            }
 
             let loaded = [];
             let sourceText = 'Lobby local';
@@ -593,7 +604,6 @@
             }
 
             participants = loaded;
-            syncMeta.myTeamIndex = resolveMyTeamIndex(participants);
             document.getElementById('header-subtitle').textContent =
                 `Modo ${modeLabel} • ${participants.length} equipos de la subasta • 5 penales`;
             document.getElementById('tournament-source-pill').textContent = sourceText;
@@ -617,14 +627,57 @@
             return Boolean(match && match.p1 && match.p2 && !match.p1.isBot && !match.p2.isBot);
         }
 
+        function getControlledPlayerNum(match) {
+            if (!match) return 0;
+            if (!syncMeta.isOnline) return 0;
+
+            if (manualSideOverride === 'p1') return 1;
+            if (manualSideOverride === 'p2') return 2;
+
+            // 1) Coincidencia exacta por clientId
+            if (syncMeta.clientId) {
+                if (match.p1 && (match.p1.clientId === syncMeta.clientId || match.p1.id === syncMeta.clientId)) return 1;
+                if (match.p2 && (match.p2.clientId === syncMeta.clientId || match.p2.id === syncMeta.clientId)) return 2;
+            }
+
+            // 2) Coincidencia por nombre guardado en el dispositivo
+            const savedName = getSavedPlayerName();
+            if (savedName) {
+                const n1 = (match.p1?.name || '').trim().toLowerCase();
+                const n2 = (match.p2?.name || '').trim().toLowerCase();
+                if (n1 && n1 === savedName) return 1;
+                if (n2 && n2 === savedName) return 2;
+            }
+
+            // 3) En dispositivos separados (PC Host vs Celular Guest): asignar por rol
+            if (isHumanVsHumanMatch(match)) {
+                return syncMeta.isHost ? 1 : 2;
+            }
+
+            if (match.p1 && !match.p1.isBot && syncMeta.isHost) return 1;
+            if (match.p2 && !match.p2.isBot && !syncMeta.isHost) return 2;
+            return syncMeta.isHost ? 1 : 2;
+        }
+
         function canCurrentClientActOnMatch(match, requiredPlayerNum) {
             if (!match) return false;
             if (!syncMeta.isOnline) return true;
-            if (syncMeta.myTeamIndex < 0) return syncMeta.isHost;
-            const myTeam = participants[syncMeta.myTeamIndex];
-            const targetTeam = requiredPlayerNum === 1 ? match.p1 : match.p2;
-            if (!myTeam || !targetTeam) return syncMeta.isHost;
-            return myTeam.id === targetTeam.id || myTeam.name === targetTeam.name;
+            const controlled = getControlledPlayerNum(match);
+            return controlled === requiredPlayerNum;
+        }
+
+        function updateSideSwitchButton(match) {
+            const btn = document.getElementById('btn-switch-side');
+            if (!syncMeta.isOnline || !isHumanVsHumanMatch(match)) {
+                btn.style.display = 'none';
+                return;
+            }
+            btn.style.display = 'inline-flex';
+            const effective = getControlledPlayerNum(match);
+            const label = effective === 1 ? match.p1.name : match.p2.name;
+            btn.textContent = manualSideOverride === 'auto'
+                ? `Control: Auto (${label})`
+                : `Control: Manual (${label})`;
         }
 
         function buildBracketFromParticipants(shouldSync = true) {
@@ -699,7 +752,7 @@
             document.getElementById('podium-modal').classList.remove('open');
 
             findAndStartNextMatch(false);
-            if (shouldSync) commitTournamentState('🔀 Cuadro de penales sorteado.');
+            if (shouldSync) commitTournamentState();
         }
 
         function findAndStartNextMatch(shouldSync = true) {
@@ -744,9 +797,9 @@
                 kicks2: [],
                 score1: 0,
                 score2: 0,
-                phase: 'shoot',          // 'shoot' (pateador elige) | 'await_keeper' (arquero humano elige) | 'done'
+                phase: 'shoot',          // 'shoot' | 'await_keeper' | 'done'
                 currentShooter: 1,       // 1 o 2
-                pendingShotZone: null,   // zona elegida por el pateador (oculta al rival hasta resolver)
+                pendingShotZone: null,   // oculta al rival hasta resolver
                 suddenDeath: false,
                 lastFeedbackHtml: `¡Comienza ${match.p1.name} vs ${match.p2.name}!`
             };
@@ -861,6 +914,7 @@
             if (!matchState || matchState.phase === 'done') return;
             const m = matchState.match;
             const simBtn = document.getElementById('btn-sim-match');
+            updateSideSwitchButton(m);
 
             document.getElementById('shot-feedback-box').innerHTML = matchState.lastFeedbackHtml || '¡Arranca la definición!';
 
@@ -878,7 +932,6 @@
             const shooter = shooterNum === 1 ? m.p1 : m.p2;
             const keeper = shooterNum === 1 ? m.p2 : m.p1;
 
-            // Cruce entre dos personas reales: turno estricto sin adelantos
             if (isHumanVsHumanMatch(m)) {
                 if (matchState.phase === 'await_keeper') {
                     const iAmKeeper = canCurrentClientActOnMatch(m, keeperNum);
@@ -902,7 +955,6 @@
                 return;
             }
 
-            // Humano vs Bot
             setZoneButtonsDisabled(false);
             if (!shooter.isBot) {
                 matchState.phase = 'shoot';
@@ -924,11 +976,10 @@
             if (isHumanVsHumanMatch(m)) {
                 if (matchState.phase === 'shoot') {
                     if (!canCurrentClientActOnMatch(m, shooterNum)) return;
-                    matchState.pendingShotZone = zone;
-                    matchState.phase = 'await_keeper';
-                    matchState.lastFeedbackHtml = `🔒 <strong>${m.p1.name === (shooterNum === 1 ? m.p1.name : m.p2.name) ? (shooterNum === 1 ? m.p1.name : m.p2.name) : ''}</strong> eligió su tiro. Esperando la atajada del rival...`;
                     const shooter = shooterNum === 1 ? m.p1 : m.p2;
                     const keeper = shooterNum === 1 ? m.p2 : m.p1;
+                    matchState.pendingShotZone = zone;
+                    matchState.phase = 'await_keeper';
                     matchState.lastFeedbackHtml = `🔒 <strong>${shooter.name}</strong> ya pateó en secreto. Esperando que <strong>${keeper.name}</strong> elija dónde atajar...`;
                     updateMatchUI();
                     handleTurnState();
@@ -1095,7 +1146,6 @@
 
             if (Array.isArray(remote.participants) && remote.participants.length >= 2) {
                 participants = remote.participants;
-                syncMeta.myTeamIndex = resolveMyTeamIndex(participants);
             }
             if (Array.isArray(remote.rounds)) rounds = remote.rounds;
             thirdPlaceMatch = remote.thirdPlaceMatch || null;
@@ -1189,6 +1239,10 @@
 
             document.querySelectorAll('.zone-btn').forEach(btn => {
                 btn.addEventListener('click', () => handleZoneClick(btn.getAttribute('data-zone')));
+            });
+            document.getElementById('btn-switch-side').addEventListener('click', () => {
+                manualSideOverride = manualSideOverride === 'auto' ? 'p1' : (manualSideOverride === 'p1' ? 'p2' : 'auto');
+                if (matchState) handleTurnState();
             });
             document.getElementById('btn-sim-match').addEventListener('click', simulateBotVsBotMatch);
             document.getElementById('btn-next-match').addEventListener('click', () => {
