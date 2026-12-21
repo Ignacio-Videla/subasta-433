@@ -536,6 +536,19 @@
             return '';
         }
 
+        function loadSavedSideOverride() {
+            try {
+                const side = sessionStorage.getItem(`subasta_433_side_${syncMeta.roomId}`);
+                if (side === 'p1' || side === 'p2') {
+                    manualSideOverride = side;
+                } else {
+                    manualSideOverride = 'auto';
+                }
+            } catch {
+                manualSideOverride = 'auto';
+            }
+        }
+
         function loadParticipantsFromMatch() {
             const params = new URLSearchParams(window.location.search);
             modeLabel = (params.get('mode') || '').trim() || 'Actual';
@@ -543,6 +556,7 @@
             syncMeta.roomId = roomParam;
             syncMeta.isOnline = roomParam !== 'LOCAL' && roomParam !== 'ACTUAL' && roomParam !== 'PRIME' && roomParam !== 'LEYENDA';
             syncMeta.clientId = getOrCreateClientId();
+            loadSavedSideOverride();
 
             const roleParam = (params.get('role') || '').toLowerCase();
             const savedRole = (localStorage.getItem(`subasta_433_role_${roomParam}`) || sessionStorage.getItem('subasta_433_role') || '').toLowerCase();
@@ -634,13 +648,18 @@
             if (manualSideOverride === 'p1') return 1;
             if (manualSideOverride === 'p2') return 2;
 
-            // 1) Coincidencia exacta por clientId
+            const roomSideKey = `subasta_433_side_${syncMeta.roomId}`;
+            try {
+                const savedSide = sessionStorage.getItem(roomSideKey);
+                if (savedSide === 'p1') return 1;
+                if (savedSide === 'p2') return 2;
+            } catch {}
+
             if (syncMeta.clientId) {
                 if (match.p1 && (match.p1.clientId === syncMeta.clientId || match.p1.id === syncMeta.clientId)) return 1;
                 if (match.p2 && (match.p2.clientId === syncMeta.clientId || match.p2.id === syncMeta.clientId)) return 2;
             }
 
-            // 2) Coincidencia por nombre guardado en el dispositivo
             const savedName = getSavedPlayerName();
             if (savedName) {
                 const n1 = (match.p1?.name || '').trim().toLowerCase();
@@ -649,7 +668,6 @@
                 if (n2 && n2 === savedName) return 2;
             }
 
-            // 3) En dispositivos separados (PC Host vs Celular Guest): asignar por rol
             if (isHumanVsHumanMatch(match)) {
                 return syncMeta.isHost ? 1 : 2;
             }
@@ -662,8 +680,7 @@
         function canCurrentClientActOnMatch(match, requiredPlayerNum) {
             if (!match) return false;
             if (!syncMeta.isOnline) return true;
-            const controlled = getControlledPlayerNum(match);
-            return controlled === requiredPlayerNum;
+            return getControlledPlayerNum(match) === requiredPlayerNum;
         }
 
         function updateSideSwitchButton(match) {
@@ -797,9 +814,9 @@
                 kicks2: [],
                 score1: 0,
                 score2: 0,
-                phase: 'shoot',          // 'shoot' | 'await_keeper' | 'done'
-                currentShooter: 1,       // 1 o 2
-                pendingShotZone: null,   // oculta al rival hasta resolver
+                phase: 'shoot',
+                currentShooter: 1,
+                pendingShotZone: null,
                 suddenDeath: false,
                 lastFeedbackHtml: `¡Comienza ${match.p1.name} vs ${match.p2.name}!`
             };
@@ -1185,9 +1202,21 @@
 
         async function commitTournamentState() {
             if (!syncMeta.isOnline) return;
-            syncMeta.rev = Math.max(syncMeta.rev + 1, syncMeta.lastRemoteRev + 1);
-            syncMeta.lastRemoteRev = syncMeta.rev;
             try {
+                const check = await fetch(tournamentSyncUrl(), { cache: 'no-store' });
+                if (check.ok) {
+                    const latest = await check.json();
+                    const latestRev = Number(latest?.rev || 0);
+                    if (latestRev > syncMeta.rev && latest?.matchState?.phase === 'await_keeper' && matchState?.phase === 'shoot') {
+                        applyRemoteTournamentState(latest);
+                        return;
+                    }
+                    syncMeta.rev = Math.max(syncMeta.rev, latestRev) + 1;
+                } else {
+                    syncMeta.rev = Math.max(syncMeta.rev + 1, syncMeta.lastRemoteRev + 1);
+                }
+                syncMeta.lastRemoteRev = syncMeta.rev;
+
                 await fetch(tournamentSyncUrl(), {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
@@ -1242,6 +1271,11 @@
             });
             document.getElementById('btn-switch-side').addEventListener('click', () => {
                 manualSideOverride = manualSideOverride === 'auto' ? 'p1' : (manualSideOverride === 'p1' ? 'p2' : 'auto');
+                try {
+                    const roomSideKey = `subasta_433_side_${syncMeta.roomId}`;
+                    if (manualSideOverride === 'auto') sessionStorage.removeItem(roomSideKey);
+                    else sessionStorage.setItem(roomSideKey, manualSideOverride);
+                } catch {}
                 if (matchState) handleTurnState();
             });
             document.getElementById('btn-sim-match').addEventListener('click', simulateBotVsBotMatch);
